@@ -1,22 +1,3 @@
-/*
- *
- * Copyright 2015 gRPC authors.
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     http://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- *
- */
-
-// Package main implements a server for Greeter service.
 package main
 
 import (
@@ -25,6 +6,9 @@ import (
 	"fmt"
 	"log"
 	"net"
+	"os"
+	"os/signal"
+	"syscall"
 	"time"
 
 	"google.golang.org/grpc"
@@ -47,6 +31,8 @@ type server struct {
 }
 
 // SayHello implements helloworld.GreeterServer
+// client creates a context, server accepts a context
+
 func (s *server) SayHello(_ context.Context, in *pb.HelloRequest) (*pb.HelloReply, error) {
 	log.Printf("Received: %v", in.GetName())
 	return &pb.HelloReply{Message: "Hello " + in.GetName()}, nil
@@ -83,6 +69,8 @@ func main() {
 	log.Printf("Self Address: %s", selfAddr)
 	log.Printf("Peer Addresses: %v", peerAddrs)
 
+	var peerConns [](*grpc.ClientConn)
+	var peerClients []pb.GreeterClient
 	for _, addr := range peerAddrs {
 		var conn *grpc.ClientConn
 		var err error
@@ -98,9 +86,10 @@ func main() {
 			ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 			r, err = c.SayHello(ctx, &pb.HelloRequest{Name: *name})
 			cancel()
-			conn.Close()
 			if err == nil {
 				log.Printf("Greeting from %s: %s", addr, r.GetMessage())
+				peerConns = append(peerConns, conn)
+				peerClients = append(peerClients, c)
 				break
 			}
 			log.Printf("Waiting for %s to respond... (%d/20)", addr, i+1)
@@ -110,5 +99,29 @@ func main() {
 			log.Printf("Could not greet %s after retries: %v", addr, err)
 		}
 	}
-	select {}
+
+	go func() {
+		for {
+			for i, c := range peerClients {
+				ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+				r, err := c.SayHello(ctx, &pb.HelloRequest{Name: *name})
+				cancel()
+				if err != nil {
+					log.Printf("Could not greet %s: %v", peerAddrs[i], err)
+				} else {
+					log.Printf("Greeting from %s: %s", peerAddrs[i], r.GetMessage())
+				}
+			}
+			time.Sleep(1 * time.Second)
+		}
+	}()
+
+	sigs := make(chan os.Signal, 1)
+	signal.Notify(sigs, syscall.SIGINT, syscall.SIGTERM)
+	<-sigs
+	log.Println("Interrupt received, closing peer connections...")
+	for _, conn := range peerConns {
+		conn.Close()
+	}
+	os.Exit(0)
 }
