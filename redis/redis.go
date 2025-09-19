@@ -6,8 +6,6 @@ import (
 	"github.com/redis/go-redis/v9"
 )
 
-var ctx = context.Background()
-
 type RedisClient struct {
 	rdb_client *redis.Client
 }
