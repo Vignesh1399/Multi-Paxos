@@ -11,9 +11,10 @@ import (
 	"syscall"
 	"time"
 
+	pb "paxos/proto"
+
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
-	pb "grpc-hw.vigneshrc.net/proto"
 )
 
 const (

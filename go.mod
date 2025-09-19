@@ -1,4 +1,4 @@
-module grpc-hw.vigneshrc.net
+module paxos
 
 go 1.23.0
 
