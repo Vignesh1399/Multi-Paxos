@@ -2,9 +2,13 @@ package redis
 
 import (
 	"context"
+	"paxos/myinterface"
 
 	"github.com/redis/go-redis/v9"
 )
+
+// Ensure RedisClient implements the Store interface
+var _ myinterface.Store = (*RedisClient)(nil)
 
 type RedisClient struct {
 	rdb_client *redis.Client
@@ -28,6 +32,6 @@ func (r *RedisClient) StoreKey(ctx context.Context, key string, value string) er
 	return r.rdb_client.Set(ctx, key, value, 0).Err()
 }
 
-func (r *RedisClient) DeleteKey(ctx context.Context, keys ...string) error {
-	return r.rdb_client.Del(ctx, keys...).Err()
+func (r *RedisClient) DeleteKey(ctx context.Context, key string) error {
+	return r.rdb_client.Del(ctx, key).Err()
 }
