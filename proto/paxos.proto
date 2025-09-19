@@ -1,0 +1,35 @@
+syntax = "proto3";
+option go_package = "./proto";
+
+// BallotNum composed of a sequence number and the proposer's unique ID.
+message BallotNum {
+  int32 sequence_number = 1;        // Sequence number, starting from 1
+  int32 process_id = 2; // Unique process ID (e.g., port number)
+}
+
+// The value being proposed / accepted.
+message Value {
+  string value = 1;
+}
+
+// PrepareRequest is sent by a Proposer to Acceptors during the Prepare phase.
+message PrepareRequest {
+  BallotNum ballot_number = 1;
+  Value val = 2;
+}
+
+// Ack is part of the promise, containing the acceptor's state if it has accepted a value before.
+message Ack {
+  BallotNum ballot_number = 1; // The highest ballot number this acceptor has promised.
+  BallotNum accept_number = 2; // The highest ballot number in which a value was accepted (if any).
+  Value accept_value = 3;     // The value accepted by the acceptor for [accept_number] ballot number (if any).
+}
+
+// PromiseResponse is sent by an Acceptor in response to a PrepareRequest.
+message PromiseResponse {
+  Ack ack = 1;
+}
+
+service Paxos {
+  rpc Prepare(PrepareRequest) returns (PromiseResponse) {}
+}
