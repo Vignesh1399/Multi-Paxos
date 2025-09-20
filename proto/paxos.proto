@@ -3,8 +3,8 @@ option go_package = "./proto";
 
 // BallotNum composed of a sequence number and the proposer's unique ID.
 message BallotNum {
-  int32 sequence_number = 1;        // Sequence number, starting from 1
-  int32 process_id = 2; // Unique process ID (e.g., port number)
+  int32 sequence_number = 1;
+  int32 process_id = 2;
 }
 
 // The value being proposed / accepted.

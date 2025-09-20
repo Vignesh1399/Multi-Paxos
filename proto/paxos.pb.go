@@ -24,8 +24,8 @@ const (
 // BallotNum composed of a sequence number and the proposer's unique ID.
 type BallotNum struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
-	SequenceNumber int32                  `protobuf:"varint,1,opt,name=sequence_number,json=sequenceNumber,proto3" json:"sequence_number,omitempty"` // Sequence number, starting from 1
-	ProcessId      int32                  `protobuf:"varint,2,opt,name=process_id,json=processId,proto3" json:"process_id,omitempty"`                // Unique process ID (e.g., port number)
+	SequenceNumber int32                  `protobuf:"varint,1,opt,name=sequence_number,json=sequenceNumber,proto3" json:"sequence_number,omitempty"`
+	ProcessId      int32                  `protobuf:"varint,2,opt,name=process_id,json=processId,proto3" json:"process_id,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
