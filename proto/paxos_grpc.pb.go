@@ -19,8 +19,9 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Paxos_Prepare_FullMethodName       = "/Paxos/Prepare"
-	Paxos_ClientRequest_FullMethodName = "/Paxos/ClientRequest"
+	Paxos_Prepare_FullMethodName = "/Paxos/Prepare"
+	Paxos_Accept_FullMethodName  = "/Paxos/Accept"
+	Paxos_Request_FullMethodName = "/Paxos/Request"
 )
 
 // PaxosClient is the client API for Paxos service.
@@ -28,7 +29,8 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type PaxosClient interface {
 	Prepare(ctx context.Context, in *PrepareRequest, opts ...grpc.CallOption) (*PromiseResponse, error)
-	ClientRequest(ctx context.Context, in *Value, opts ...grpc.CallOption) (*ClientResponse, error)
+	Accept(ctx context.Context, in *AcceptRequest, opts ...grpc.CallOption) (*Accepted, error)
+	Request(ctx context.Context, in *ClientRequest, opts ...grpc.CallOption) (*ClientReply, error)
 }
 
 type paxosClient struct {
@@ -49,10 +51,20 @@ func (c *paxosClient) Prepare(ctx context.Context, in *PrepareRequest, opts ...g
 	return out, nil
 }
 
-func (c *paxosClient) ClientRequest(ctx context.Context, in *Value, opts ...grpc.CallOption) (*ClientResponse, error) {
+func (c *paxosClient) Accept(ctx context.Context, in *AcceptRequest, opts ...grpc.CallOption) (*Accepted, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(ClientResponse)
-	err := c.cc.Invoke(ctx, Paxos_ClientRequest_FullMethodName, in, out, cOpts...)
+	out := new(Accepted)
+	err := c.cc.Invoke(ctx, Paxos_Accept_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *paxosClient) Request(ctx context.Context, in *ClientRequest, opts ...grpc.CallOption) (*ClientReply, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ClientReply)
+	err := c.cc.Invoke(ctx, Paxos_Request_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
 	}
@@ -64,7 +76,8 @@ func (c *paxosClient) ClientRequest(ctx context.Context, in *Value, opts ...grpc
 // for forward compatibility.
 type PaxosServer interface {
 	Prepare(context.Context, *PrepareRequest) (*PromiseResponse, error)
-	ClientRequest(context.Context, *Value) (*ClientResponse, error)
+	Accept(context.Context, *AcceptRequest) (*Accepted, error)
+	Request(context.Context, *ClientRequest) (*ClientReply, error)
 	mustEmbedUnimplementedPaxosServer()
 }
 
@@ -78,8 +91,11 @@ type UnimplementedPaxosServer struct{}
 func (UnimplementedPaxosServer) Prepare(context.Context, *PrepareRequest) (*PromiseResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Prepare not implemented")
 }
-func (UnimplementedPaxosServer) ClientRequest(context.Context, *Value) (*ClientResponse, error) {
-	return nil, status.Errorf(codes.Unimplemented, "method ClientRequest not implemented")
+func (UnimplementedPaxosServer) Accept(context.Context, *AcceptRequest) (*Accepted, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Accept not implemented")
+}
+func (UnimplementedPaxosServer) Request(context.Context, *ClientRequest) (*ClientReply, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Request not implemented")
 }
 func (UnimplementedPaxosServer) mustEmbedUnimplementedPaxosServer() {}
 func (UnimplementedPaxosServer) testEmbeddedByValue()               {}
@@ -120,20 +136,38 @@ func _Paxos_Prepare_Handler(srv interface{}, ctx context.Context, dec func(inter
 	return interceptor(ctx, in, info, handler)
 }
 
-func _Paxos_ClientRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
-	in := new(Value)
+func _Paxos_Accept_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(AcceptRequest)
 	if err := dec(in); err != nil {
 		return nil, err
 	}
 	if interceptor == nil {
-		return srv.(PaxosServer).ClientRequest(ctx, in)
+		return srv.(PaxosServer).Accept(ctx, in)
 	}
 	info := &grpc.UnaryServerInfo{
 		Server:     srv,
-		FullMethod: Paxos_ClientRequest_FullMethodName,
+		FullMethod: Paxos_Accept_FullMethodName,
 	}
 	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
-		return srv.(PaxosServer).ClientRequest(ctx, req.(*Value))
+		return srv.(PaxosServer).Accept(ctx, req.(*AcceptRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Paxos_Request_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(ClientRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaxosServer).Request(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Paxos_Request_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaxosServer).Request(ctx, req.(*ClientRequest))
 	}
 	return interceptor(ctx, in, info, handler)
 }
@@ -150,8 +184,12 @@ var Paxos_ServiceDesc = grpc.ServiceDesc{
 			Handler:    _Paxos_Prepare_Handler,
 		},
 		{
-			MethodName: "ClientRequest",
-			Handler:    _Paxos_ClientRequest_Handler,
+			MethodName: "Accept",
+			Handler:    _Paxos_Accept_Handler,
+		},
+		{
+			MethodName: "Request",
+			Handler:    _Paxos_Request_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

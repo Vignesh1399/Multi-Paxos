@@ -30,11 +30,42 @@ message PromiseResponse {
   Ack ack = 1;
 }
 
-message ClientResponse {
-  bool committed = 1;
+// AcceptRequest is sent by a Proposer to Acceptors during the Accept phase.
+message AcceptRequest {
+  BallotNum ballot_number = 1;
+  Value accepted_value = 2;
+}
+
+// Accepted is sent by an Acceptor to confirm a value has been accepted for a given ballot.
+message Accepted {
+  BallotNum ballot_number = 1;
+  Value accepted_value = 2;
+}
+
+// A transaction for a transfer between two clients.
+message Transaction {
+  string from_client_id = 1;
+  string to_client_id = 2;
+  int32 amount = 3;
+}
+
+// The request sent from a client to a Paxos node to execute a transaction.
+message ClientRequest {
+  Transaction transaction = 1;
+  int64 timestamp = 2;
+  string client_id = 3;
+}
+
+// The reply sent back to the client after a transaction is processed.
+message ClientReply {
+  BallotNum ballot_number = 1; 
+  int64 timestamp = 2;
+  string client_id = 3;      
+  bool success = 4;
 }
 
 service Paxos {
   rpc Prepare(PrepareRequest) returns (PromiseResponse) {}
-  rpc ClientRequest(Value) returns (ClientResponse) {}
+  rpc Accept(AcceptRequest) returns (Accepted) {}
+  rpc Request(ClientRequest) returns (ClientReply) {}
 }

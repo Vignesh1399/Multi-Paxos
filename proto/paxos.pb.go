@@ -278,27 +278,29 @@ func (x *PromiseResponse) GetAck() *Ack {
 	return nil
 }
 
-type ClientResponse struct {
+// AcceptRequest is sent by a Proposer to Acceptors during the Accept phase.
+type AcceptRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	Committed     bool                   `protobuf:"varint,1,opt,name=committed,proto3" json:"committed,omitempty"`
+	BallotNumber  *BallotNum             `protobuf:"bytes,1,opt,name=ballot_number,json=ballotNumber,proto3" json:"ballot_number,omitempty"`
+	AcceptedValue *Value                 `protobuf:"bytes,2,opt,name=accepted_value,json=acceptedValue,proto3" json:"accepted_value,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *ClientResponse) Reset() {
-	*x = ClientResponse{}
+func (x *AcceptRequest) Reset() {
+	*x = AcceptRequest{}
 	mi := &file_proto_paxos_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *ClientResponse) String() string {
+func (x *AcceptRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*ClientResponse) ProtoMessage() {}
+func (*AcceptRequest) ProtoMessage() {}
 
-func (x *ClientResponse) ProtoReflect() protoreflect.Message {
+func (x *AcceptRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_proto_paxos_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -310,14 +312,265 @@ func (x *ClientResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use ClientResponse.ProtoReflect.Descriptor instead.
-func (*ClientResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use AcceptRequest.ProtoReflect.Descriptor instead.
+func (*AcceptRequest) Descriptor() ([]byte, []int) {
 	return file_proto_paxos_proto_rawDescGZIP(), []int{5}
 }
 
-func (x *ClientResponse) GetCommitted() bool {
+func (x *AcceptRequest) GetBallotNumber() *BallotNum {
 	if x != nil {
-		return x.Committed
+		return x.BallotNumber
+	}
+	return nil
+}
+
+func (x *AcceptRequest) GetAcceptedValue() *Value {
+	if x != nil {
+		return x.AcceptedValue
+	}
+	return nil
+}
+
+// Accepted is sent by an Acceptor to confirm a value has been accepted for a given ballot.
+type Accepted struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BallotNumber  *BallotNum             `protobuf:"bytes,1,opt,name=ballot_number,json=ballotNumber,proto3" json:"ballot_number,omitempty"`
+	AcceptedValue *Value                 `protobuf:"bytes,2,opt,name=accepted_value,json=acceptedValue,proto3" json:"accepted_value,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Accepted) Reset() {
+	*x = Accepted{}
+	mi := &file_proto_paxos_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Accepted) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Accepted) ProtoMessage() {}
+
+func (x *Accepted) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Accepted.ProtoReflect.Descriptor instead.
+func (*Accepted) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *Accepted) GetBallotNumber() *BallotNum {
+	if x != nil {
+		return x.BallotNumber
+	}
+	return nil
+}
+
+func (x *Accepted) GetAcceptedValue() *Value {
+	if x != nil {
+		return x.AcceptedValue
+	}
+	return nil
+}
+
+// A transaction for a transfer between two clients.
+type Transaction struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	FromClientId  string                 `protobuf:"bytes,1,opt,name=from_client_id,json=fromClientId,proto3" json:"from_client_id,omitempty"`
+	ToClientId    string                 `protobuf:"bytes,2,opt,name=to_client_id,json=toClientId,proto3" json:"to_client_id,omitempty"`
+	Amount        int32                  `protobuf:"varint,3,opt,name=amount,proto3" json:"amount,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Transaction) Reset() {
+	*x = Transaction{}
+	mi := &file_proto_paxos_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Transaction) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Transaction) ProtoMessage() {}
+
+func (x *Transaction) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Transaction.ProtoReflect.Descriptor instead.
+func (*Transaction) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *Transaction) GetFromClientId() string {
+	if x != nil {
+		return x.FromClientId
+	}
+	return ""
+}
+
+func (x *Transaction) GetToClientId() string {
+	if x != nil {
+		return x.ToClientId
+	}
+	return ""
+}
+
+func (x *Transaction) GetAmount() int32 {
+	if x != nil {
+		return x.Amount
+	}
+	return 0
+}
+
+// The request sent from a client to a Paxos node to execute a transaction.
+type ClientRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Transaction   *Transaction           `protobuf:"bytes,1,opt,name=transaction,proto3" json:"transaction,omitempty"`
+	Timestamp     int64                  `protobuf:"varint,2,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	ClientId      string                 `protobuf:"bytes,3,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClientRequest) Reset() {
+	*x = ClientRequest{}
+	mi := &file_proto_paxos_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClientRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClientRequest) ProtoMessage() {}
+
+func (x *ClientRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClientRequest.ProtoReflect.Descriptor instead.
+func (*ClientRequest) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *ClientRequest) GetTransaction() *Transaction {
+	if x != nil {
+		return x.Transaction
+	}
+	return nil
+}
+
+func (x *ClientRequest) GetTimestamp() int64 {
+	if x != nil {
+		return x.Timestamp
+	}
+	return 0
+}
+
+func (x *ClientRequest) GetClientId() string {
+	if x != nil {
+		return x.ClientId
+	}
+	return ""
+}
+
+// The reply sent back to the client after a transaction is processed.
+type ClientReply struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BallotNumber  *BallotNum             `protobuf:"bytes,1,opt,name=ballot_number,json=ballotNumber,proto3" json:"ballot_number,omitempty"`
+	Timestamp     int64                  `protobuf:"varint,2,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
+	ClientId      string                 `protobuf:"bytes,3,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
+	Success       bool                   `protobuf:"varint,4,opt,name=success,proto3" json:"success,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClientReply) Reset() {
+	*x = ClientReply{}
+	mi := &file_proto_paxos_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClientReply) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClientReply) ProtoMessage() {}
+
+func (x *ClientReply) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClientReply.ProtoReflect.Descriptor instead.
+func (*ClientReply) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *ClientReply) GetBallotNumber() *BallotNum {
+	if x != nil {
+		return x.BallotNumber
+	}
+	return nil
+}
+
+func (x *ClientReply) GetTimestamp() int64 {
+	if x != nil {
+		return x.Timestamp
+	}
+	return 0
+}
+
+func (x *ClientReply) GetClientId() string {
+	if x != nil {
+		return x.ClientId
+	}
+	return ""
+}
+
+func (x *ClientReply) GetSuccess() bool {
+	if x != nil {
+		return x.Success
 	}
 	return false
 }
@@ -344,12 +597,34 @@ const file_proto_paxos_proto_rawDesc = "" +
 	".BallotNumR\facceptNumber\x12)\n" +
 	"\faccept_value\x18\x03 \x01(\v2\x06.ValueR\vacceptValue\")\n" +
 	"\x0fPromiseResponse\x12\x16\n" +
-	"\x03ack\x18\x01 \x01(\v2\x04.AckR\x03ack\".\n" +
-	"\x0eClientResponse\x12\x1c\n" +
-	"\tcommitted\x18\x01 \x01(\bR\tcommitted2c\n" +
+	"\x03ack\x18\x01 \x01(\v2\x04.AckR\x03ack\"o\n" +
+	"\rAcceptRequest\x12/\n" +
+	"\rballot_number\x18\x01 \x01(\v2\n" +
+	".BallotNumR\fballotNumber\x12-\n" +
+	"\x0eaccepted_value\x18\x02 \x01(\v2\x06.ValueR\racceptedValue\"j\n" +
+	"\bAccepted\x12/\n" +
+	"\rballot_number\x18\x01 \x01(\v2\n" +
+	".BallotNumR\fballotNumber\x12-\n" +
+	"\x0eaccepted_value\x18\x02 \x01(\v2\x06.ValueR\racceptedValue\"m\n" +
+	"\vTransaction\x12$\n" +
+	"\x0efrom_client_id\x18\x01 \x01(\tR\ffromClientId\x12 \n" +
+	"\fto_client_id\x18\x02 \x01(\tR\n" +
+	"toClientId\x12\x16\n" +
+	"\x06amount\x18\x03 \x01(\x05R\x06amount\"z\n" +
+	"\rClientRequest\x12.\n" +
+	"\vtransaction\x18\x01 \x01(\v2\f.TransactionR\vtransaction\x12\x1c\n" +
+	"\ttimestamp\x18\x02 \x01(\x03R\ttimestamp\x12\x1b\n" +
+	"\tclient_id\x18\x03 \x01(\tR\bclientId\"\x93\x01\n" +
+	"\vClientReply\x12/\n" +
+	"\rballot_number\x18\x01 \x01(\v2\n" +
+	".BallotNumR\fballotNumber\x12\x1c\n" +
+	"\ttimestamp\x18\x02 \x01(\x03R\ttimestamp\x12\x1b\n" +
+	"\tclient_id\x18\x03 \x01(\tR\bclientId\x12\x18\n" +
+	"\asuccess\x18\x04 \x01(\bR\asuccess2\x89\x01\n" +
 	"\x05Paxos\x12.\n" +
-	"\aPrepare\x12\x0f.PrepareRequest\x1a\x10.PromiseResponse\"\x00\x12*\n" +
-	"\rClientRequest\x12\x06.Value\x1a\x0f.ClientResponse\"\x00B\tZ\a./protob\x06proto3"
+	"\aPrepare\x12\x0f.PrepareRequest\x1a\x10.PromiseResponse\"\x00\x12%\n" +
+	"\x06Accept\x12\x0e.AcceptRequest\x1a\t.Accepted\"\x00\x12)\n" +
+	"\aRequest\x12\x0e.ClientRequest\x1a\f.ClientReply\"\x00B\tZ\a./protob\x06proto3"
 
 var (
 	file_proto_paxos_proto_rawDescOnce sync.Once
@@ -363,31 +638,43 @@ func file_proto_paxos_proto_rawDescGZIP() []byte {
 	return file_proto_paxos_proto_rawDescData
 }
 
-var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_proto_paxos_proto_goTypes = []any{
 	(*BallotNum)(nil),       // 0: BallotNum
 	(*Value)(nil),           // 1: Value
 	(*PrepareRequest)(nil),  // 2: PrepareRequest
 	(*Ack)(nil),             // 3: Ack
 	(*PromiseResponse)(nil), // 4: PromiseResponse
-	(*ClientResponse)(nil),  // 5: ClientResponse
+	(*AcceptRequest)(nil),   // 5: AcceptRequest
+	(*Accepted)(nil),        // 6: Accepted
+	(*Transaction)(nil),     // 7: Transaction
+	(*ClientRequest)(nil),   // 8: ClientRequest
+	(*ClientReply)(nil),     // 9: ClientReply
 }
 var file_proto_paxos_proto_depIdxs = []int32{
-	0, // 0: PrepareRequest.ballot_number:type_name -> BallotNum
-	1, // 1: PrepareRequest.val:type_name -> Value
-	0, // 2: Ack.ballot_number:type_name -> BallotNum
-	0, // 3: Ack.accept_number:type_name -> BallotNum
-	1, // 4: Ack.accept_value:type_name -> Value
-	3, // 5: PromiseResponse.ack:type_name -> Ack
-	2, // 6: Paxos.Prepare:input_type -> PrepareRequest
-	1, // 7: Paxos.ClientRequest:input_type -> Value
-	4, // 8: Paxos.Prepare:output_type -> PromiseResponse
-	5, // 9: Paxos.ClientRequest:output_type -> ClientResponse
-	8, // [8:10] is the sub-list for method output_type
-	6, // [6:8] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	0,  // 0: PrepareRequest.ballot_number:type_name -> BallotNum
+	1,  // 1: PrepareRequest.val:type_name -> Value
+	0,  // 2: Ack.ballot_number:type_name -> BallotNum
+	0,  // 3: Ack.accept_number:type_name -> BallotNum
+	1,  // 4: Ack.accept_value:type_name -> Value
+	3,  // 5: PromiseResponse.ack:type_name -> Ack
+	0,  // 6: AcceptRequest.ballot_number:type_name -> BallotNum
+	1,  // 7: AcceptRequest.accepted_value:type_name -> Value
+	0,  // 8: Accepted.ballot_number:type_name -> BallotNum
+	1,  // 9: Accepted.accepted_value:type_name -> Value
+	7,  // 10: ClientRequest.transaction:type_name -> Transaction
+	0,  // 11: ClientReply.ballot_number:type_name -> BallotNum
+	2,  // 12: Paxos.Prepare:input_type -> PrepareRequest
+	5,  // 13: Paxos.Accept:input_type -> AcceptRequest
+	8,  // 14: Paxos.Request:input_type -> ClientRequest
+	4,  // 15: Paxos.Prepare:output_type -> PromiseResponse
+	6,  // 16: Paxos.Accept:output_type -> Accepted
+	9,  // 17: Paxos.Request:output_type -> ClientReply
+	15, // [15:18] is the sub-list for method output_type
+	12, // [12:15] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_proto_paxos_proto_init() }
@@ -401,7 +688,7 @@ func file_proto_paxos_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_paxos_proto_rawDesc), len(file_proto_paxos_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
