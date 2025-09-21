@@ -278,6 +278,50 @@ func (x *PromiseResponse) GetAck() *Ack {
 	return nil
 }
 
+type ClientResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Committed     bool                   `protobuf:"varint,1,opt,name=committed,proto3" json:"committed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClientResponse) Reset() {
+	*x = ClientResponse{}
+	mi := &file_proto_paxos_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClientResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClientResponse) ProtoMessage() {}
+
+func (x *ClientResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClientResponse.ProtoReflect.Descriptor instead.
+func (*ClientResponse) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *ClientResponse) GetCommitted() bool {
+	if x != nil {
+		return x.Committed
+	}
+	return false
+}
+
 var File_proto_paxos_proto protoreflect.FileDescriptor
 
 const file_proto_paxos_proto_rawDesc = "" +
@@ -300,9 +344,12 @@ const file_proto_paxos_proto_rawDesc = "" +
 	".BallotNumR\facceptNumber\x12)\n" +
 	"\faccept_value\x18\x03 \x01(\v2\x06.ValueR\vacceptValue\")\n" +
 	"\x0fPromiseResponse\x12\x16\n" +
-	"\x03ack\x18\x01 \x01(\v2\x04.AckR\x03ack27\n" +
+	"\x03ack\x18\x01 \x01(\v2\x04.AckR\x03ack\".\n" +
+	"\x0eClientResponse\x12\x1c\n" +
+	"\tcommitted\x18\x01 \x01(\bR\tcommitted2c\n" +
 	"\x05Paxos\x12.\n" +
-	"\aPrepare\x12\x0f.PrepareRequest\x1a\x10.PromiseResponse\"\x00B\tZ\a./protob\x06proto3"
+	"\aPrepare\x12\x0f.PrepareRequest\x1a\x10.PromiseResponse\"\x00\x12*\n" +
+	"\rClientRequest\x12\x06.Value\x1a\x0f.ClientResponse\"\x00B\tZ\a./protob\x06proto3"
 
 var (
 	file_proto_paxos_proto_rawDescOnce sync.Once
@@ -316,13 +363,14 @@ func file_proto_paxos_proto_rawDescGZIP() []byte {
 	return file_proto_paxos_proto_rawDescData
 }
 
-var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_proto_paxos_proto_goTypes = []any{
 	(*BallotNum)(nil),       // 0: BallotNum
 	(*Value)(nil),           // 1: Value
 	(*PrepareRequest)(nil),  // 2: PrepareRequest
 	(*Ack)(nil),             // 3: Ack
 	(*PromiseResponse)(nil), // 4: PromiseResponse
+	(*ClientResponse)(nil),  // 5: ClientResponse
 }
 var file_proto_paxos_proto_depIdxs = []int32{
 	0, // 0: PrepareRequest.ballot_number:type_name -> BallotNum
@@ -332,9 +380,11 @@ var file_proto_paxos_proto_depIdxs = []int32{
 	1, // 4: Ack.accept_value:type_name -> Value
 	3, // 5: PromiseResponse.ack:type_name -> Ack
 	2, // 6: Paxos.Prepare:input_type -> PrepareRequest
-	4, // 7: Paxos.Prepare:output_type -> PromiseResponse
-	7, // [7:8] is the sub-list for method output_type
-	6, // [6:7] is the sub-list for method input_type
+	1, // 7: Paxos.ClientRequest:input_type -> Value
+	4, // 8: Paxos.Prepare:output_type -> PromiseResponse
+	5, // 9: Paxos.ClientRequest:output_type -> ClientResponse
+	8, // [8:10] is the sub-list for method output_type
+	6, // [6:8] is the sub-list for method input_type
 	6, // [6:6] is the sub-list for extension type_name
 	6, // [6:6] is the sub-list for extension extendee
 	0, // [0:6] is the sub-list for field type_name
@@ -351,7 +401,7 @@ func file_proto_paxos_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_paxos_proto_rawDesc), len(file_proto_paxos_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

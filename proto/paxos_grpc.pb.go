@@ -19,7 +19,8 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Paxos_Prepare_FullMethodName = "/Paxos/Prepare"
+	Paxos_Prepare_FullMethodName       = "/Paxos/Prepare"
+	Paxos_ClientRequest_FullMethodName = "/Paxos/ClientRequest"
 )
 
 // PaxosClient is the client API for Paxos service.
@@ -27,6 +28,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 type PaxosClient interface {
 	Prepare(ctx context.Context, in *PrepareRequest, opts ...grpc.CallOption) (*PromiseResponse, error)
+	ClientRequest(ctx context.Context, in *Value, opts ...grpc.CallOption) (*ClientResponse, error)
 }
 
 type paxosClient struct {
@@ -47,11 +49,22 @@ func (c *paxosClient) Prepare(ctx context.Context, in *PrepareRequest, opts ...g
 	return out, nil
 }
 
+func (c *paxosClient) ClientRequest(ctx context.Context, in *Value, opts ...grpc.CallOption) (*ClientResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(ClientResponse)
+	err := c.cc.Invoke(ctx, Paxos_ClientRequest_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PaxosServer is the server API for Paxos service.
 // All implementations must embed UnimplementedPaxosServer
 // for forward compatibility.
 type PaxosServer interface {
 	Prepare(context.Context, *PrepareRequest) (*PromiseResponse, error)
+	ClientRequest(context.Context, *Value) (*ClientResponse, error)
 	mustEmbedUnimplementedPaxosServer()
 }
 
@@ -64,6 +77,9 @@ type UnimplementedPaxosServer struct{}
 
 func (UnimplementedPaxosServer) Prepare(context.Context, *PrepareRequest) (*PromiseResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Prepare not implemented")
+}
+func (UnimplementedPaxosServer) ClientRequest(context.Context, *Value) (*ClientResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method ClientRequest not implemented")
 }
 func (UnimplementedPaxosServer) mustEmbedUnimplementedPaxosServer() {}
 func (UnimplementedPaxosServer) testEmbeddedByValue()               {}
@@ -104,6 +120,24 @@ func _Paxos_Prepare_Handler(srv interface{}, ctx context.Context, dec func(inter
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Paxos_ClientRequest_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(Value)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaxosServer).ClientRequest(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Paxos_ClientRequest_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaxosServer).ClientRequest(ctx, req.(*Value))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Paxos_ServiceDesc is the grpc.ServiceDesc for Paxos service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -114,6 +148,10 @@ var Paxos_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Prepare",
 			Handler:    _Paxos_Prepare_Handler,
+		},
+		{
+			MethodName: "ClientRequest",
+			Handler:    _Paxos_ClientRequest_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

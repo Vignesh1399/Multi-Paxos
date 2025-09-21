@@ -30,6 +30,11 @@ message PromiseResponse {
   Ack ack = 1;
 }
 
+message ClientResponse {
+  bool committed = 1;
+}
+
 service Paxos {
   rpc Prepare(PrepareRequest) returns (PromiseResponse) {}
+  rpc ClientRequest(Value) returns (ClientResponse) {}
 }
