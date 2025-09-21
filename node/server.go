@@ -70,11 +70,10 @@ func (s *Server) ClientRequest(ctx context.Context, req *proto.Value) (*proto.Cl
 		defer cancel()
 
 		for addr, client := range s.peerClients {
-			addr, client := addr, client // Capture loop variables for the goroutine.
+			addr, client := addr, client
 			wg.Go(func() {
 				resp, err := client.Prepare(prepareCtx, prepareReq)
 				if err != nil {
-					// It's good practice to log errors.
 					fmt.Printf("Error receiving promise from %s: %v\n", addr, err)
 					return
 				}
