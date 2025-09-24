@@ -101,20 +101,15 @@ func preProcess(records [][]string, clients map[string]*Client) ([]TransactionSe
 	return transactionSets, nil
 }
 
-func connect(nodes []string, timeout time.Duration) (*grpc.ClientConn, error) {
-	for _, node := range nodes {
-		_, cancel := context.WithTimeout(context.Background(), timeout)
-		defer cancel()
-		conn, err := grpc.NewClient(node, grpc.WithTransportCredentials(insecure.NewCredentials()))
-		if err != nil {
-			log.Println("Failed to connect to node ", node, "error", err)
-			continue
-		} else {
-			log.Println("Connected to node: ", node)
-			return conn, nil
-		}
+func connect(nodes []string, index int) (*grpc.ClientConn, error) {
+	conn, err := grpc.NewClient(nodes[index], grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		log.Println("Failed to connect to node ", nodes[index], "error", err)
+	} else {
+		log.Println("Connected to node: ", nodes[index])
+		return conn, nil
 	}
-	return nil, fmt.Errorf("failed to connect to any nodes from the list: %v", nodes)
+	return nil, fmt.Errorf("failed to connect to node %s", nodes[index])
 }
 
 func (c *Client) SubmitTransaction(ctx context.Context, paxosClient proto.GreeterClient, toId string, amount int) (*proto.HelloReply, error) {
@@ -163,22 +158,28 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 				tx := clientTxs[i]
 				client := clients[clientId]
 				wg.Go(func() {
-					conn, err := connect(nodes, client.timeout)
-					defer conn.Close()
-					if err != nil {
-						log.Println("Client could not connect to any nodes for transaction", "client", client.id, "error", err)
-						return
+					var success = false
+					var index = 0
+					for !success {
+						conn, err := connect(nodes, index)
+						if err != nil {
+							log.Println("Client could not connect to any nodes for transaction", "client", client.id, "error", err)
+							return
+						}
+						defer conn.Close()
+						paxosClient := proto.NewGreeterClient(conn)
+						ctx, cancel := context.WithTimeout(context.Background(), client.timeout)
+						defer cancel()
+						reply, err := client.SubmitTransaction(ctx, paxosClient, tx.toId, tx.amount)
+						if err != nil {
+							log.Println("Transaction failed", "wave", i+1, "client", client.id, "error", err)
+						} else {
+							log.Println("Transaction reply received", "wave", i+1, "client", client.id, "success", reply.Message)
+							success = true
+						}
+						index += 1
+						index = index % len(nodes)
 					}
-					paxosClient := proto.NewGreeterClient(conn)
-					ctx, cancel := context.WithTimeout(context.Background(), client.timeout)
-					defer cancel()
-					reply, err := client.SubmitTransaction(ctx, paxosClient, tx.toId, tx.amount)
-					if err != nil {
-						log.Println("Transaction failed", "wave", i+1, "client", client.id, "error", err)
-					} else {
-						log.Println("Transaction reply received", "wave", i+1, "client", client.id, "success", reply.Message)
-					}
-
 				})
 
 			}
