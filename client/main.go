@@ -7,7 +7,6 @@ import (
 	"flag"
 	"fmt"
 	"log"
-	"math/rand"
 	"os"
 	"paxos/proto"
 	"regexp"
@@ -136,11 +135,6 @@ func (c *Client) SubmitTransaction(ctx context.Context, paxosClient proto.Greete
 
 func fireTransactionsInParallel(transactions TransactionSet, clients map[string]*Client, clientTxsInSet map[string][]TransactionInfo) {
 	var nodes []string = []string{"localhost:50051", "localhost:50052", "localhost:50053", "localhost:50054", "localhost:50055"}
-	// randomly shuffle nodes
-	for i := range nodes {
-		j := rand.Intn(i + 1)
-		nodes[i], nodes[j] = nodes[j], nodes[i]
-	}
 	for _, tx := range transactions.transactions {
 		clientTxsInSet[tx.fromId] = append(clientTxsInSet[tx.fromId], tx)
 	}
@@ -151,43 +145,39 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 			maxWaves = len(clientTxs)
 		}
 	}
-	for i := 0; i < maxWaves; i++ {
-		var wg sync.WaitGroup
-		for clientId, clientTxs := range clientTxsInSet {
-			if i < len(clientTxs) {
-				tx := clientTxs[i]
-				client := clients[clientId]
-				wg.Go(func() {
-					var success = false
-					var index = 0
-					for !success {
-						conn, err := connect(nodes, index)
-						if err != nil {
-							log.Println("Client could not connect to any nodes for transaction", "client", client.id, "error", err)
-							return
-						}
-						defer conn.Close()
-						paxosClient := proto.NewGreeterClient(conn)
-						ctx, cancel := context.WithTimeout(context.Background(), client.timeout)
-						defer cancel()
-						reply, err := client.SubmitTransaction(ctx, paxosClient, tx.toId, tx.amount)
-						if err != nil {
-							log.Println("Transaction failed", "wave", i+1, "client", client.id, "error", err)
-						} else {
-							log.Println("Transaction reply received", "wave", i+1, "client", client.id, "success", reply.Message)
-							success = true
-						}
-						index += 1
-						index = index % len(nodes)
+	var wg sync.WaitGroup
+	for clientId, clientTxs := range clientTxsInSet {
+		for i := range clientTxs {
+			tx := clientTxs[i]
+			client := clients[clientId]
+			wg.Go(func() {
+				var success = false
+				var index = 0
+				for !success {
+					conn, err := connect(nodes, index)
+					if err != nil {
+						log.Println("Client could not connect to any nodes for transaction", "client", client.id, "error", err)
+						return
 					}
-				})
-
-			}
+					defer conn.Close()
+					paxosClient := proto.NewGreeterClient(conn)
+					ctx, cancel := context.WithTimeout(context.Background(), client.timeout)
+					defer cancel()
+					reply, err := client.SubmitTransaction(ctx, paxosClient, tx.toId, tx.amount)
+					if err != nil {
+						log.Println("Transaction failed", "transaction number", i+1, "client", client.id, "error", err)
+					} else {
+						log.Println("Transaction reply received", "transaction number", i+1, "client", client.id, "success", reply.Message)
+						success = true
+					}
+					index += 1
+					index = index % len(nodes)
+				}
+			})
 		}
-		wg.Wait()
-		log.Println("Finished execution wave", i+1)
-		time.Sleep(1 * time.Second)
 	}
+	wg.Wait()
+	log.Println("Finished executing", len(transactions.transactions))
 
 }
 
