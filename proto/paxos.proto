@@ -1,4 +1,6 @@
 syntax = "proto3";
+import "google/protobuf/empty.proto";
+
 option go_package = "./proto";
 
 // BallotNum composed of a sequence number and the proposer's unique ID.
@@ -42,7 +44,14 @@ message Accepted {
   string node_id = 4;
 }
 
+message CommitRequest {
+  BallotNum ballot_number = 1;
+  int64 sequence_number = 2;
+  ClientRequest message = 3;
+}
+
 service Paxos {
   rpc Request(ClientRequest) returns (ClientReply) {}
   rpc Accept(AcceptRequest) returns (Accepted) {}
+  rpc CommitRequest(Commit) returns (google.protobuf.Empty) {}
 }
