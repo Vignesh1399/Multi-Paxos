@@ -9,14 +9,12 @@ import (
 	"log"
 	"os"
 	"paxos/proto"
+	"paxos/utils"
 	"regexp"
 	"strconv"
 	"strings"
 	"sync"
 	"time"
-
-	"google.golang.org/grpc"
-	"google.golang.org/grpc/credentials/insecure"
 )
 
 type Client struct {
@@ -100,17 +98,6 @@ func preProcess(records [][]string, clients map[string]*Client) ([]TransactionSe
 	return transactionSets, nil
 }
 
-func connect(nodes []string, index int) (*grpc.ClientConn, error) {
-	conn, err := grpc.NewClient(nodes[index], grpc.WithTransportCredentials(insecure.NewCredentials()))
-	if err != nil {
-		log.Println("Failed to connect to node ", nodes[index], "error", err)
-	} else {
-		log.Println("Connected to node: ", nodes[index])
-		return conn, nil
-	}
-	return nil, fmt.Errorf("failed to connect to node %s", nodes[index])
-}
-
 func (c *Client) SubmitTransaction(ctx context.Context, paxosClient proto.GreeterClient, toId string, amount int) (*proto.HelloReply, error) {
 	log.Printf("Client '%s' is submitting transaction: %s -> %s, Amount: %d\n", c.id, c.id, toId, amount)
 	// request := &proto.ClientRequest{
@@ -154,7 +141,7 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 				var success = false
 				var index = 0
 				for !success {
-					conn, err := connect(nodes, index)
+					conn, err := utils.Connect(nodes[index])
 					if err != nil {
 						log.Println("Client could not connect to any nodes for transaction", "client", client.id, "error", err)
 						return
