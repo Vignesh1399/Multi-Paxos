@@ -61,7 +61,7 @@ message ClientReply {
   BallotNum ballot_number = 1; 
   int64 timestamp = 2;
   string client_id = 3;      
-  bool success = 4;
+  bool result = 4;
 }
 
 service Paxos {

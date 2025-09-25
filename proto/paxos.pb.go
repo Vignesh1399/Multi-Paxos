@@ -512,7 +512,7 @@ type ClientReply struct {
 	BallotNumber  *BallotNum             `protobuf:"bytes,1,opt,name=ballot_number,json=ballotNumber,proto3" json:"ballot_number,omitempty"`
 	Timestamp     int64                  `protobuf:"varint,2,opt,name=timestamp,proto3" json:"timestamp,omitempty"`
 	ClientId      string                 `protobuf:"bytes,3,opt,name=client_id,json=clientId,proto3" json:"client_id,omitempty"`
-	Success       bool                   `protobuf:"varint,4,opt,name=success,proto3" json:"success,omitempty"`
+	Result        bool                   `protobuf:"varint,4,opt,name=result,proto3" json:"result,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -568,9 +568,9 @@ func (x *ClientReply) GetClientId() string {
 	return ""
 }
 
-func (x *ClientReply) GetSuccess() bool {
+func (x *ClientReply) GetResult() bool {
 	if x != nil {
-		return x.Success
+		return x.Result
 	}
 	return false
 }
@@ -614,13 +614,13 @@ const file_proto_paxos_proto_rawDesc = "" +
 	"\rClientRequest\x12.\n" +
 	"\vtransaction\x18\x01 \x01(\v2\f.TransactionR\vtransaction\x12\x1c\n" +
 	"\ttimestamp\x18\x02 \x01(\x03R\ttimestamp\x12\x1b\n" +
-	"\tclient_id\x18\x03 \x01(\tR\bclientId\"\x93\x01\n" +
+	"\tclient_id\x18\x03 \x01(\tR\bclientId\"\x91\x01\n" +
 	"\vClientReply\x12/\n" +
 	"\rballot_number\x18\x01 \x01(\v2\n" +
 	".BallotNumR\fballotNumber\x12\x1c\n" +
 	"\ttimestamp\x18\x02 \x01(\x03R\ttimestamp\x12\x1b\n" +
-	"\tclient_id\x18\x03 \x01(\tR\bclientId\x12\x18\n" +
-	"\asuccess\x18\x04 \x01(\bR\asuccess2\x89\x01\n" +
+	"\tclient_id\x18\x03 \x01(\tR\bclientId\x12\x16\n" +
+	"\x06result\x18\x04 \x01(\bR\x06result2\x89\x01\n" +
 	"\x05Paxos\x12.\n" +
 	"\aPrepare\x12\x0f.PrepareRequest\x1a\x10.PromiseResponse\"\x00\x12%\n" +
 	"\x06Accept\x12\x0e.AcceptRequest\x1a\t.Accepted\"\x00\x12)\n" +
