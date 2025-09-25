@@ -7,41 +7,6 @@ message BallotNum {
   int32 process_id = 2;
 }
 
-// The value being proposed / accepted.
-message Value {
-  string value = 1;
-}
-
-// PrepareRequest is sent by a Proposer to Acceptors during the Prepare phase.
-message PrepareRequest {
-  BallotNum ballot_number = 1;
-  Value val = 2;
-}
-
-// Ack is part of the promise, containing the acceptor's state if it has accepted a value before.
-message Ack {
-  BallotNum ballot_number = 1; // The highest ballot number this acceptor has promised.
-  BallotNum accept_number = 2; // The highest ballot number in which a value was accepted (if any).
-  Value accept_value = 3;     // The value accepted by the acceptor for [accept_number] ballot number (if any).
-}
-
-// PromiseResponse is sent by an Acceptor in response to a PrepareRequest.
-message PromiseResponse {
-  Ack ack = 1;
-}
-
-// AcceptRequest is sent by a Proposer to Acceptors during the Accept phase.
-message AcceptRequest {
-  BallotNum ballot_number = 1;
-  Value accepted_value = 2;
-}
-
-// Accepted is sent by an Acceptor to confirm a value has been accepted for a given ballot.
-message Accepted {
-  BallotNum ballot_number = 1;
-  Value accepted_value = 2;
-}
-
 // A transaction for a transfer between two clients.
 message Transaction {
   string from_client_id = 1;
@@ -65,7 +30,5 @@ message ClientReply {
 }
 
 service Paxos {
-  rpc Prepare(PrepareRequest) returns (PromiseResponse) {}
-  rpc Accept(AcceptRequest) returns (Accepted) {}
   rpc Request(ClientRequest) returns (ClientReply) {}
 }
