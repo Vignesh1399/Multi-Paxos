@@ -11,6 +11,7 @@ import (
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -21,6 +22,7 @@ const _ = grpc.SupportPackageIsVersion9
 const (
 	Paxos_Request_FullMethodName = "/Paxos/Request"
 	Paxos_Accept_FullMethodName  = "/Paxos/Accept"
+	Paxos_Commit_FullMethodName  = "/Paxos/Commit"
 )
 
 // PaxosClient is the client API for Paxos service.
@@ -29,6 +31,7 @@ const (
 type PaxosClient interface {
 	Request(ctx context.Context, in *ClientRequest, opts ...grpc.CallOption) (*ClientReply, error)
 	Accept(ctx context.Context, in *AcceptRequest, opts ...grpc.CallOption) (*Accepted, error)
+	Commit(ctx context.Context, in *CommitRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
 type paxosClient struct {
@@ -59,12 +62,23 @@ func (c *paxosClient) Accept(ctx context.Context, in *AcceptRequest, opts ...grp
 	return out, nil
 }
 
+func (c *paxosClient) Commit(ctx context.Context, in *CommitRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, Paxos_Commit_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PaxosServer is the server API for Paxos service.
 // All implementations must embed UnimplementedPaxosServer
 // for forward compatibility.
 type PaxosServer interface {
 	Request(context.Context, *ClientRequest) (*ClientReply, error)
 	Accept(context.Context, *AcceptRequest) (*Accepted, error)
+	Commit(context.Context, *CommitRequest) (*emptypb.Empty, error)
 	mustEmbedUnimplementedPaxosServer()
 }
 
@@ -80,6 +94,9 @@ func (UnimplementedPaxosServer) Request(context.Context, *ClientRequest) (*Clien
 }
 func (UnimplementedPaxosServer) Accept(context.Context, *AcceptRequest) (*Accepted, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Accept not implemented")
+}
+func (UnimplementedPaxosServer) Commit(context.Context, *CommitRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method Commit not implemented")
 }
 func (UnimplementedPaxosServer) mustEmbedUnimplementedPaxosServer() {}
 func (UnimplementedPaxosServer) testEmbeddedByValue()               {}
@@ -138,6 +155,24 @@ func _Paxos_Accept_Handler(srv interface{}, ctx context.Context, dec func(interf
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Paxos_Commit_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(CommitRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaxosServer).Commit(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Paxos_Commit_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaxosServer).Commit(ctx, req.(*CommitRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Paxos_ServiceDesc is the grpc.ServiceDesc for Paxos service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -152,6 +187,10 @@ var Paxos_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Accept",
 			Handler:    _Paxos_Accept_Handler,
+		},
+		{
+			MethodName: "Commit",
+			Handler:    _Paxos_Commit_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},
