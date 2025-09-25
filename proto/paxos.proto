@@ -29,6 +29,20 @@ message ClientReply {
   bool result = 4;
 }
 
+message AcceptRequest {
+  BallotNum ballot_number = 1;
+  int64 sequence_number = 2;
+  ClientRequest message = 3;
+}
+
+message Accepted {
+  BallotNum ballot_number = 1;
+  int64 sequence_number = 2;
+  ClientRequest message = 3;
+  string node_id = 4;
+}
+
 service Paxos {
   rpc Request(ClientRequest) returns (ClientReply) {}
+  rpc Accept(AcceptRequest) returns (Accepted) {}
 }
