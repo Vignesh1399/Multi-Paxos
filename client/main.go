@@ -25,7 +25,7 @@ type Client struct {
 type TransactionInfo struct {
 	fromId string
 	toId   string
-	amount int
+	amount int64
 }
 
 type TransactionSet struct {
@@ -58,11 +58,11 @@ func parseTransactionString(txString string) (TransactionInfo, error) {
 	if err != nil {
 		return TransactionInfo{}, fmt.Errorf("invalid amount in transaction string: %s", txString)
 	}
-	transactions.amount = amount
+	transactions.amount = int64(amount)
 	return transactions, nil
 }
 
-func preProcess(records [][]string, clients map[string]*Client) ([]TransactionSet, error) {
+func preProcess(records [][]string) ([]TransactionSet, error) {
 	transactionSets := []TransactionSet{}
 	currentSet := "0"
 
@@ -98,22 +98,26 @@ func preProcess(records [][]string, clients map[string]*Client) ([]TransactionSe
 	return transactionSets, nil
 }
 
-func (c *Client) SubmitTransaction(ctx context.Context, paxosClient proto.GreeterClient, toId string, amount int) (*proto.HelloReply, error) {
+func (c *Client) SubmitTransaction(ctx context.Context, paxosClient proto.PaxosClient, toId string, amount int64) (*proto.CommitResponse, error) {
 	log.Printf("Client '%s' is submitting transaction: %s -> %s, Amount: %d\n", c.id, c.id, toId, amount)
-	// request := &proto.ClientRequest{
-	// 	Transaction: &proto.Transaction{
-	// 		FromClientId: c.id,
-	// 		ToClientId:   toId,
-	// 		Amount:       int32(amount),
-	// 	},
-	// 	Timestamp: time.Now().UnixNano(),
-	// 	ClientId:  c.id,
-	// }
-	request := &proto.HelloRequest{
-		Name: c.id,
+	request := &proto.CommitRequest{
+		Message: &proto.ClientRequest{
+			Transaction: &proto.Transaction{
+				FromClientId: c.id,
+				ToClientId:   toId,
+				Amount:       amount,
+			},
+			Timestamp: time.Now().UnixNano(),
+			ClientId:  c.id,
+		},
+		SequenceNumber: 1,
+		BallotNumber: &proto.BallotNum{
+			BallotSequenceNumber: 1,
+			ProcessId:            1,
+		},
 	}
 
-	reply, err := paxosClient.SayHello(ctx, request)
+	reply, err := paxosClient.Commit(ctx, request)
 	if err != nil {
 		return nil, fmt.Errorf("Client %s, failed to submit transaction: %w", c.id, err)
 	}
@@ -147,14 +151,14 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 						return
 					}
 					defer conn.Close()
-					paxosClient := proto.NewGreeterClient(conn)
+					paxosClient := proto.NewPaxosClient(conn)
 					ctx, cancel := context.WithTimeout(context.Background(), client.timeout)
 					defer cancel()
 					reply, err := client.SubmitTransaction(ctx, paxosClient, tx.toId, tx.amount)
 					if err != nil {
 						log.Println("Transaction failed", "transaction number", i+1, "client", client.id, "error", err)
 					} else {
-						log.Println("Transaction reply received", "transaction number", i+1, "client", client.id, "success", reply.Message)
+						log.Println("Transaction reply", reply.GetSuccess(), "transaction number", i+1, "client", client.id, "success")
 						success = true
 					}
 					index += 1
@@ -194,7 +198,7 @@ func main() {
 		return
 	}
 
-	transactionSets, err := preProcess(records, clients)
+	transactionSets, err := preProcess(records)
 	if err != nil {
 		log.Fatalln("Failed to preprocess transactions", "error", err)
 		return
