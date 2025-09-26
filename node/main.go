@@ -7,10 +7,9 @@ import (
 	"net"
 	"os"
 	"os/signal"
-	"syscall"
-
 	"paxos/core"
 	pb "paxos/proto"
+	"syscall"
 
 	"github.com/redis/go-redis/v9"
 
@@ -35,7 +34,7 @@ func main() {
 		DB:       0,  // use default DB
 	})
 	defer rdb.Close()
-	pb.RegisterPaxosServer(s, &core.PaxosServer{RedisClient: rdb, LastExecSeq: 0, Pending: make(map[int64]*pb.ClientRequest)})
+	pb.RegisterPaxosServer(s, &core.PaxosServer{RedisClient: rdb, LastExecSeq: 0, Pending: make(map[int64]*pb.ClientRequest), NodeId: fmt.Sprintf("node:%d", *port)})
 	log.Println("server listening at", lis.Addr())
 	go func() {
 		if err := s.Serve(lis); err != nil {

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"log"
 
+	pb "paxos/proto"
+
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 )
@@ -17,4 +19,17 @@ func Connect(node string) (*grpc.ClientConn, error) {
 		return conn, nil
 	}
 	return nil, fmt.Errorf("failed to connect to node %s", node)
+}
+
+func IsBallotGreaterThanEqual(b1, b2 *pb.BallotNum) bool {
+	if b1 == nil || b2 == nil {
+		return b1 != nil
+	}
+	if b1.GetBallotSequenceNumber() > b2.GetBallotSequenceNumber() {
+		return true
+	}
+	if b1.GetBallotSequenceNumber() == b2.GetBallotSequenceNumber() {
+		return b1.GetProcessId() >= b2.GetProcessId()
+	}
+	return false
 }

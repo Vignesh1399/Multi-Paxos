@@ -14,4 +14,11 @@ type PaxosServer struct {
 	Mu          sync.Mutex
 	LastExecSeq int64
 	Pending     map[int64]*pb.ClientRequest
+	NodeId      string
+}
+
+type AcceptLogEntry struct {
+	Ballot         *pb.BallotNum
+	Message        *pb.ClientRequest
+	SequenceNumber int64
 }
