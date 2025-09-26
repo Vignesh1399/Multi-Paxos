@@ -5,15 +5,15 @@ option go_package = "./proto";
 
 // BallotNum composed of a sequence number and the proposer's unique ID.
 message BallotNum {
-  int32 sequence_number = 1;
-  int32 process_id = 2;
+  int64 ballot_sequence_number = 1;
+  int64 process_id = 2;
 }
 
 // A transaction for a transfer between two clients.
 message Transaction {
   string from_client_id = 1;
   string to_client_id = 2;
-  int32 amount = 3;
+  int64 amount = 3;
 }
 
 // The request sent from a client to a Paxos node to execute a transaction.

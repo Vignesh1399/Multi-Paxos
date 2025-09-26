@@ -24,11 +24,11 @@ const (
 
 // BallotNum composed of a sequence number and the proposer's unique ID.
 type BallotNum struct {
-	state          protoimpl.MessageState `protogen:"open.v1"`
-	SequenceNumber int32                  `protobuf:"varint,1,opt,name=sequence_number,json=sequenceNumber,proto3" json:"sequence_number,omitempty"`
-	ProcessId      int32                  `protobuf:"varint,2,opt,name=process_id,json=processId,proto3" json:"process_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	state                protoimpl.MessageState `protogen:"open.v1"`
+	BallotSequenceNumber int64                  `protobuf:"varint,1,opt,name=ballot_sequence_number,json=ballotSequenceNumber,proto3" json:"ballot_sequence_number,omitempty"`
+	ProcessId            int64                  `protobuf:"varint,2,opt,name=process_id,json=processId,proto3" json:"process_id,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *BallotNum) Reset() {
@@ -61,14 +61,14 @@ func (*BallotNum) Descriptor() ([]byte, []int) {
 	return file_proto_paxos_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *BallotNum) GetSequenceNumber() int32 {
+func (x *BallotNum) GetBallotSequenceNumber() int64 {
 	if x != nil {
-		return x.SequenceNumber
+		return x.BallotSequenceNumber
 	}
 	return 0
 }
 
-func (x *BallotNum) GetProcessId() int32 {
+func (x *BallotNum) GetProcessId() int64 {
 	if x != nil {
 		return x.ProcessId
 	}
@@ -80,7 +80,7 @@ type Transaction struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	FromClientId  string                 `protobuf:"bytes,1,opt,name=from_client_id,json=fromClientId,proto3" json:"from_client_id,omitempty"`
 	ToClientId    string                 `protobuf:"bytes,2,opt,name=to_client_id,json=toClientId,proto3" json:"to_client_id,omitempty"`
-	Amount        int32                  `protobuf:"varint,3,opt,name=amount,proto3" json:"amount,omitempty"`
+	Amount        int64                  `protobuf:"varint,3,opt,name=amount,proto3" json:"amount,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -129,7 +129,7 @@ func (x *Transaction) GetToClientId() string {
 	return ""
 }
 
-func (x *Transaction) GetAmount() int32 {
+func (x *Transaction) GetAmount() int64 {
 	if x != nil {
 		return x.Amount
 	}
@@ -458,16 +458,16 @@ var File_proto_paxos_proto protoreflect.FileDescriptor
 
 const file_proto_paxos_proto_rawDesc = "" +
 	"\n" +
-	"\x11proto/paxos.proto\x1a\x1bgoogle/protobuf/empty.proto\"S\n" +
-	"\tBallotNum\x12'\n" +
-	"\x0fsequence_number\x18\x01 \x01(\x05R\x0esequenceNumber\x12\x1d\n" +
+	"\x11proto/paxos.proto\x1a\x1bgoogle/protobuf/empty.proto\"`\n" +
+	"\tBallotNum\x124\n" +
+	"\x16ballot_sequence_number\x18\x01 \x01(\x03R\x14ballotSequenceNumber\x12\x1d\n" +
 	"\n" +
-	"process_id\x18\x02 \x01(\x05R\tprocessId\"m\n" +
+	"process_id\x18\x02 \x01(\x03R\tprocessId\"m\n" +
 	"\vTransaction\x12$\n" +
 	"\x0efrom_client_id\x18\x01 \x01(\tR\ffromClientId\x12 \n" +
 	"\fto_client_id\x18\x02 \x01(\tR\n" +
 	"toClientId\x12\x16\n" +
-	"\x06amount\x18\x03 \x01(\x05R\x06amount\"z\n" +
+	"\x06amount\x18\x03 \x01(\x03R\x06amount\"z\n" +
 	"\rClientRequest\x12.\n" +
 	"\vtransaction\x18\x01 \x01(\v2\f.TransactionR\vtransaction\x12\x1c\n" +
 	"\ttimestamp\x18\x02 \x01(\x03R\ttimestamp\x12\x1b\n" +
