@@ -20,13 +20,13 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 	currentSequence := s.AcceptedSequenceNumber
 	log.Printf("%s Leader received request, assigning seq %d\n", s.NodeId, currentSequence)
 	acceptReq := &pb.AcceptRequest{
-		BallotNumber:   s.currentBallot,
+		BallotNumber:   s.CurrentBallot,
 		SequenceNumber: currentSequence,
 		Message:        request,
 	}
-	quorum := len(s.peers)/2 + 1
-	responses := make(chan *pb.Accepted, len(s.peers))
-	for _, peerAddr := range s.peers {
+	quorum := len(s.Peers)/2 + 1
+	responses := make(chan *pb.Accepted, len(s.Peers))
+	for _, peerAddr := range s.Peers {
 		go func(peer string) {
 			accepted, err := s.sendAccept(ctx, peer, acceptReq)
 			if err != nil {
@@ -38,7 +38,7 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 		}(peerAddr)
 	}
 	var acceptedCount int
-	for i := 0; i < len(s.peers); i++ {
+	for i := 0; i < len(s.Peers); i++ {
 		resp := <-responses
 		if resp != nil {
 			acceptedCount++
@@ -46,20 +46,20 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 	}
 	success := acceptedCount >= quorum
 	if success {
-		log.Printf("[Node: %s] Quorum reached for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.peers))
+		log.Printf("[Node: %s] Quorum reached for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers))
 		commitReq := &pb.CommitRequest{
-			BallotNumber:   s.currentBallot,
+			BallotNumber:   s.CurrentBallot,
 			SequenceNumber: currentSequence,
 			Message:        request,
 		}
-		for _, peerAddr := range s.peers {
+		for _, peerAddr := range s.Peers {
 			go s.sendCommit(context.Background(), peerAddr, commitReq)
 		}
 	} else {
-		log.Printf("[Node: %s] Quorum FAILED for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.peers))
+		log.Printf("[Node: %s] Quorum FAILED for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers))
 	}
 	return &pb.ClientReply{
-		BallotNumber: s.currentBallot,
+		BallotNumber: s.CurrentBallot,
 		Timestamp:    request.GetTimestamp(),
 		ClientId:     request.GetClientId(),
 		Result:       success,

@@ -17,8 +17,8 @@ type PaxosServer struct {
 	NodeId                 string
 	IsLeader               bool
 	AcceptedSequenceNumber int64
-	peers                  []string
-	currentBallot          *pb.BallotNum
+	Peers                  []string
+	CurrentBallot          *pb.BallotNum
 }
 
 type AcceptLogEntry struct {

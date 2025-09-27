@@ -34,7 +34,36 @@ func main() {
 		DB:       0,  // use default DB
 	})
 	defer rdb.Close()
-	pb.RegisterPaxosServer(s, &core.PaxosServer{RedisClient: rdb, LastExecSeq: 0, Pending: make(map[int64]*pb.ClientRequest), NodeId: fmt.Sprintf("node:%d", *port)})
+	isLeader := false
+	if *port == 50051 {
+		isLeader = true
+	} else {
+		isLeader = false
+	}
+	// hard code leader nodeId
+	LeadernodeId := int64(50051)
+	nodeId := fmt.Sprintf("node:%d", *port)
+
+	pb.RegisterPaxosServer(s, &core.PaxosServer{
+		RedisClient:            rdb,
+		LastExecSeq:            0,
+		Pending:                make(map[int64]*pb.ClientRequest),
+		IsLeader:               isLeader,
+		AcceptedSequenceNumber: 0,
+		Peers: []string{
+			"localhost:50051",
+			"localhost:50052",
+			"localhost:50053",
+			"localhost:50054",
+			"localhost:50055",
+		},
+		CurrentBallot: &pb.BallotNum{
+			BallotSequenceNumber: 1,
+			ProcessId:            LeadernodeId,
+		},
+		NodeId: nodeId,
+	})
+
 	log.Println("server listening at", lis.Addr())
 	go func() {
 		if err := s.Serve(lis); err != nil {
