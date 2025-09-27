@@ -9,6 +9,7 @@ import (
 	"os/signal"
 	"paxos/core"
 	pb "paxos/proto"
+	"paxos/utils"
 	"syscall"
 
 	"github.com/redis/go-redis/v9"
@@ -43,6 +44,15 @@ func main() {
 	// hard code leader nodeId
 	LeadernodeId := int64(50051)
 	nodeId := fmt.Sprintf("node:%d", *port)
+	all_peers := []string{
+		"localhost:50051",
+		"localhost:50052",
+		"localhost:50053",
+		"localhost:50054",
+		"localhost:50055",
+	}
+	// since we accquire a mutex, we have to remove current node from peer
+	peers := utils.RemoveAllByValue(all_peers, nodeId)
 
 	pb.RegisterPaxosServer(s, &core.PaxosServer{
 		RedisClient:            rdb,
@@ -50,13 +60,7 @@ func main() {
 		Pending:                make(map[int64]*pb.ClientRequest),
 		IsLeader:               isLeader,
 		AcceptedSequenceNumber: 0,
-		Peers: []string{
-			"localhost:50051",
-			"localhost:50052",
-			"localhost:50053",
-			"localhost:50054",
-			"localhost:50055",
-		},
+		Peers:                  peers,
 		CurrentBallot: &pb.BallotNum{
 			BallotSequenceNumber: 1,
 			ProcessId:            LeadernodeId,

@@ -24,7 +24,7 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 		SequenceNumber: currentSequence,
 		Message:        request,
 	}
-	quorum := len(s.Peers)/2 + 1
+	quorum := (len(s.Peers)+1)/2 + 1
 	responses := make(chan *pb.Accepted, len(s.Peers))
 	for _, peerAddr := range s.Peers {
 		go func(peer string) {
@@ -37,7 +37,7 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 			responses <- accepted
 		}(peerAddr)
 	}
-	var acceptedCount int
+	var acceptedCount int = 1
 	for i := 0; i < len(s.Peers); i++ {
 		resp := <-responses
 		if resp != nil {

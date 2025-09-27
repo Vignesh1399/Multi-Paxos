@@ -33,3 +33,13 @@ func IsBallotGreaterThanEqual(b1, b2 *pb.BallotNum) bool {
 	}
 	return false
 }
+
+func RemoveAllByValue(s []string, value string) []string {
+	result := make([]string, 0, len(s))
+	for _, v := range s {
+		if v != value {
+			result = append(result, v)
+		}
+	}
+	return result
+}
