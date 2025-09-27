@@ -129,13 +129,6 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 	for _, tx := range transactions.transactions {
 		clientTxsInSet[tx.fromId] = append(clientTxsInSet[tx.fromId], tx)
 	}
-	maxWaves := 0
-	for clientId, clientTxs := range clientTxsInSet {
-		log.Printf("Client %s has %d transactions", clientId, len(clientTxs))
-		if len(clientTxs) > maxWaves {
-			maxWaves = len(clientTxs)
-		}
-	}
 	var wg sync.WaitGroup
 	for clientId, clientTxs := range clientTxsInSet {
 		for i := range clientTxs {
