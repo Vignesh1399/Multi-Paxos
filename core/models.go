@@ -10,11 +10,15 @@ import (
 
 type PaxosServer struct {
 	pb.UnimplementedPaxosServer
-	RedisClient *redis.Client
-	Mu          sync.Mutex
-	LastExecSeq int64
-	Pending     map[int64]*pb.ClientRequest
-	NodeId      string
+	RedisClient            *redis.Client
+	Mu                     sync.Mutex
+	LastExecSeq            int64
+	Pending                map[int64]*pb.ClientRequest
+	NodeId                 string
+	IsLeader               bool
+	AcceptedSequenceNumber int64
+	peers                  []string
+	currentBallot          *pb.BallotNum
 }
 
 type AcceptLogEntry struct {

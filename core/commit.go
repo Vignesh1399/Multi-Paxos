@@ -6,6 +6,7 @@ import (
 	"log"
 
 	pb "paxos/proto"
+	"paxos/utils"
 )
 
 func (s *PaxosServer) Commit(ctx context.Context, request *pb.CommitRequest) (*pb.CommitResponse, error) {
@@ -54,4 +55,19 @@ func (s *PaxosServer) executeTransaction(ctx context.Context, seq int64, msg *pb
 		return fmt.Errorf("failed to execute transaction: %v", err)
 	}
 	return nil
+}
+
+func (s *PaxosServer) sendCommit(ctx context.Context, peer string, request *pb.CommitRequest) {
+	conn, err := utils.Connect(peer)
+	if err != nil {
+		log.Printf("[Node: %s] Cannot connect to send commit to %s: %v\n", s.NodeId, peer, err)
+		return
+	}
+	defer conn.Close()
+
+	client := pb.NewPaxosClient(conn)
+	_, err = client.Commit(ctx, request)
+	if err != nil {
+		log.Printf("[Node: %s] Error sending commit to %s: %v\n", s.NodeId, peer, err)
+	}
 }
