@@ -98,26 +98,19 @@ func preProcess(records [][]string) ([]TransactionSet, error) {
 	return transactionSets, nil
 }
 
-func (c *Client) SubmitTransaction(ctx context.Context, paxosClient proto.PaxosClient, toId string, amount int64) (*proto.CommitResponse, error) {
+func (c *Client) SubmitTransaction(ctx context.Context, paxosClient proto.PaxosClient, toId string, amount int64, timestamp int64) (*proto.ClientReply, error) {
 	log.Printf("Client '%s' is submitting transaction: %s -> %s, Amount: %d\n", c.id, c.id, toId, amount)
-	request := &proto.CommitRequest{
-		Message: &proto.ClientRequest{
-			Transaction: &proto.Transaction{
-				FromClientId: c.id,
-				ToClientId:   toId,
-				Amount:       amount,
-			},
-			Timestamp: time.Now().UnixNano(),
-			ClientId:  c.id,
+	request := &proto.ClientRequest{
+		Transaction: &proto.Transaction{
+			FromClientId: c.id,
+			ToClientId:   toId,
+			Amount:       amount,
 		},
-		SequenceNumber: 1,
-		BallotNumber: &proto.BallotNum{
-			BallotSequenceNumber: 1,
-			ProcessId:            1,
-		},
+		Timestamp: timestamp,
+		ClientId:  c.id,
 	}
 
-	reply, err := paxosClient.Commit(ctx, request)
+	reply, err := paxosClient.Request(ctx, request)
 	if err != nil {
 		return nil, fmt.Errorf("Client %s, failed to submit transaction: %w", c.id, err)
 	}
@@ -137,6 +130,7 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 			wg.Go(func() {
 				var success = false
 				var index = 0
+				timestamp := time.Now().UnixNano()
 				for !success {
 					conn, err := utils.Connect(nodes[index])
 					if err != nil {
@@ -147,11 +141,11 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 					paxosClient := proto.NewPaxosClient(conn)
 					ctx, cancel := context.WithTimeout(context.Background(), client.timeout)
 					defer cancel()
-					reply, err := client.SubmitTransaction(ctx, paxosClient, tx.toId, tx.amount)
+					reply, err := client.SubmitTransaction(ctx, paxosClient, tx.toId, tx.amount, timestamp)
 					if err != nil {
 						log.Println("Transaction failed", "transaction number", i+1, "client", client.id, "error", err)
 					} else {
-						log.Println("Transaction reply", reply.GetSuccess(), "transaction number", i+1, "client", client.id, "success")
+						log.Println("Transaction reply", reply.GetResult(), "transaction number", i+1, "client", client.id, "success")
 						success = true
 					}
 					index += 1
