@@ -9,7 +9,7 @@ package proto
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	_ "google.golang.org/protobuf/types/known/emptypb"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -454,50 +454,6 @@ func (x *CommitRequest) GetMessage() *ClientRequest {
 	return nil
 }
 
-type CommitResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Success       bool                   `protobuf:"varint,1,opt,name=success,proto3" json:"success,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *CommitResponse) Reset() {
-	*x = CommitResponse{}
-	mi := &file_proto_paxos_proto_msgTypes[7]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *CommitResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*CommitResponse) ProtoMessage() {}
-
-func (x *CommitResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_paxos_proto_msgTypes[7]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use CommitResponse.ProtoReflect.Descriptor instead.
-func (*CommitResponse) Descriptor() ([]byte, []int) {
-	return file_proto_paxos_proto_rawDescGZIP(), []int{7}
-}
-
-func (x *CommitResponse) GetSuccess() bool {
-	if x != nil {
-		return x.Success
-	}
-	return false
-}
-
 var File_proto_paxos_proto protoreflect.FileDescriptor
 
 const file_proto_paxos_proto_rawDesc = "" +
@@ -537,13 +493,11 @@ const file_proto_paxos_proto_rawDesc = "" +
 	"\rballot_number\x18\x01 \x01(\v2\n" +
 	".BallotNumR\fballotNumber\x12'\n" +
 	"\x0fsequence_number\x18\x02 \x01(\x03R\x0esequenceNumber\x12(\n" +
-	"\amessage\x18\x03 \x01(\v2\x0e.ClientRequestR\amessage\"*\n" +
-	"\x0eCommitResponse\x12\x18\n" +
-	"\asuccess\x18\x01 \x01(\bR\asuccess2\x86\x01\n" +
+	"\amessage\x18\x03 \x01(\v2\x0e.ClientRequestR\amessage2\x8d\x01\n" +
 	"\x05Paxos\x12)\n" +
 	"\aRequest\x12\x0e.ClientRequest\x1a\f.ClientReply\"\x00\x12%\n" +
-	"\x06Accept\x12\x0e.AcceptRequest\x1a\t.Accepted\"\x00\x12+\n" +
-	"\x06Commit\x12\x0e.CommitRequest\x1a\x0f.CommitResponse\"\x00B\tZ\a./protob\x06proto3"
+	"\x06Accept\x12\x0e.AcceptRequest\x1a\t.Accepted\"\x00\x122\n" +
+	"\x06Commit\x12\x0e.CommitRequest\x1a\x16.google.protobuf.Empty\"\x00B\tZ\a./protob\x06proto3"
 
 var (
 	file_proto_paxos_proto_rawDescOnce sync.Once
@@ -557,16 +511,16 @@ func file_proto_paxos_proto_rawDescGZIP() []byte {
 	return file_proto_paxos_proto_rawDescData
 }
 
-var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_proto_paxos_proto_goTypes = []any{
-	(*BallotNum)(nil),      // 0: BallotNum
-	(*Transaction)(nil),    // 1: Transaction
-	(*ClientRequest)(nil),  // 2: ClientRequest
-	(*ClientReply)(nil),    // 3: ClientReply
-	(*AcceptRequest)(nil),  // 4: AcceptRequest
-	(*Accepted)(nil),       // 5: Accepted
-	(*CommitRequest)(nil),  // 6: CommitRequest
-	(*CommitResponse)(nil), // 7: CommitResponse
+	(*BallotNum)(nil),     // 0: BallotNum
+	(*Transaction)(nil),   // 1: Transaction
+	(*ClientRequest)(nil), // 2: ClientRequest
+	(*ClientReply)(nil),   // 3: ClientReply
+	(*AcceptRequest)(nil), // 4: AcceptRequest
+	(*Accepted)(nil),      // 5: Accepted
+	(*CommitRequest)(nil), // 6: CommitRequest
+	(*emptypb.Empty)(nil), // 7: google.protobuf.Empty
 }
 var file_proto_paxos_proto_depIdxs = []int32{
 	1,  // 0: ClientRequest.transaction:type_name -> Transaction
@@ -582,7 +536,7 @@ var file_proto_paxos_proto_depIdxs = []int32{
 	6,  // 10: Paxos.Commit:input_type -> CommitRequest
 	3,  // 11: Paxos.Request:output_type -> ClientReply
 	5,  // 12: Paxos.Accept:output_type -> Accepted
-	7,  // 13: Paxos.Commit:output_type -> CommitResponse
+	7,  // 13: Paxos.Commit:output_type -> google.protobuf.Empty
 	11, // [11:14] is the sub-list for method output_type
 	8,  // [8:11] is the sub-list for method input_type
 	8,  // [8:8] is the sub-list for extension type_name
@@ -601,7 +555,7 @@ func file_proto_paxos_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_paxos_proto_rawDesc), len(file_proto_paxos_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

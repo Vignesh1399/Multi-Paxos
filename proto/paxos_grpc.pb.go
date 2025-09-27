@@ -11,6 +11,7 @@ import (
 	grpc "google.golang.org/grpc"
 	codes "google.golang.org/grpc/codes"
 	status "google.golang.org/grpc/status"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 )
 
 // This is a compile-time assertion to ensure that this generated file
@@ -30,7 +31,7 @@ const (
 type PaxosClient interface {
 	Request(ctx context.Context, in *ClientRequest, opts ...grpc.CallOption) (*ClientReply, error)
 	Accept(ctx context.Context, in *AcceptRequest, opts ...grpc.CallOption) (*Accepted, error)
-	Commit(ctx context.Context, in *CommitRequest, opts ...grpc.CallOption) (*CommitResponse, error)
+	Commit(ctx context.Context, in *CommitRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
 type paxosClient struct {
@@ -61,9 +62,9 @@ func (c *paxosClient) Accept(ctx context.Context, in *AcceptRequest, opts ...grp
 	return out, nil
 }
 
-func (c *paxosClient) Commit(ctx context.Context, in *CommitRequest, opts ...grpc.CallOption) (*CommitResponse, error) {
+func (c *paxosClient) Commit(ctx context.Context, in *CommitRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
-	out := new(CommitResponse)
+	out := new(emptypb.Empty)
 	err := c.cc.Invoke(ctx, Paxos_Commit_FullMethodName, in, out, cOpts...)
 	if err != nil {
 		return nil, err
@@ -77,7 +78,7 @@ func (c *paxosClient) Commit(ctx context.Context, in *CommitRequest, opts ...grp
 type PaxosServer interface {
 	Request(context.Context, *ClientRequest) (*ClientReply, error)
 	Accept(context.Context, *AcceptRequest) (*Accepted, error)
-	Commit(context.Context, *CommitRequest) (*CommitResponse, error)
+	Commit(context.Context, *CommitRequest) (*emptypb.Empty, error)
 	mustEmbedUnimplementedPaxosServer()
 }
 
@@ -94,7 +95,7 @@ func (UnimplementedPaxosServer) Request(context.Context, *ClientRequest) (*Clien
 func (UnimplementedPaxosServer) Accept(context.Context, *AcceptRequest) (*Accepted, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Accept not implemented")
 }
-func (UnimplementedPaxosServer) Commit(context.Context, *CommitRequest) (*CommitResponse, error) {
+func (UnimplementedPaxosServer) Commit(context.Context, *CommitRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Commit not implemented")
 }
 func (UnimplementedPaxosServer) mustEmbedUnimplementedPaxosServer() {}

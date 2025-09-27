@@ -7,9 +7,11 @@ import (
 
 	pb "paxos/proto"
 	"paxos/utils"
+
+	"google.golang.org/protobuf/types/known/emptypb"
 )
 
-func (s *PaxosServer) Commit(ctx context.Context, request *pb.CommitRequest) (*pb.CommitResponse, error) {
+func (s *PaxosServer) Commit(ctx context.Context, request *pb.CommitRequest) (*emptypb.Empty, error) {
 	s.Mu.Lock()
 	defer s.Mu.Unlock()
 
@@ -18,7 +20,7 @@ func (s *PaxosServer) Commit(ctx context.Context, request *pb.CommitRequest) (*p
 
 	if seq <= s.LastExecSeq {
 		log.Println("Ignore already execute request, sequence number", seq)
-		return &pb.CommitResponse{Success: true}, nil
+		return &emptypb.Empty{}, nil
 	}
 
 	log.Println("Received commit for sequence number", seq)
@@ -39,7 +41,7 @@ func (s *PaxosServer) Commit(ctx context.Context, request *pb.CommitRequest) (*p
 		delete(s.Pending, nextSeq)
 		s.LastExecSeq = nextSeq
 	}
-	return &pb.CommitResponse{Success: true}, nil
+	return &emptypb.Empty{}, nil
 }
 
 func (s *PaxosServer) executeTransaction(ctx context.Context, seq int64, msg *pb.ClientRequest) error {
