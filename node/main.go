@@ -52,7 +52,7 @@ func main() {
 		"localhost:50055",
 	}
 	// since we accquire a mutex, we have to remove current node from peer
-	peers := utils.RemoveAllByValue(all_peers, nodeId)
+	peers := utils.RemoveAllByValue(all_peers, fmt.Sprintf("localhost:%d", *port))
 
 	pb.RegisterPaxosServer(s, &core.PaxosServer{
 		RedisClient:            rdb,
