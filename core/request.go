@@ -46,7 +46,7 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 	}
 	success := acceptedCount >= quorum
 	if success {
-		log.Printf("[Node: %s] Quorum reached for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers))
+		log.Printf("[Node: %s] Quorum reached for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers)+1)
 		commitReq := &pb.CommitRequest{
 			BallotNumber:   s.CurrentBallot,
 			SequenceNumber: currentSequence,
@@ -56,7 +56,7 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 			go s.sendCommit(context.Background(), peerAddr, commitReq)
 		}
 	} else {
-		log.Printf("[Node: %s] Quorum FAILED for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers))
+		log.Printf("[Node: %s] Quorum FAILED for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers)+1)
 	}
 	return &pb.ClientReply{
 		BallotNumber: s.CurrentBallot,
