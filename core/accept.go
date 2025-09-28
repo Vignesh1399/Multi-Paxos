@@ -46,10 +46,11 @@ func (s *PaxosServer) Accept(ctx context.Context, request *pb.AcceptRequest) (*p
 		SequenceNumber: request.GetSequenceNumber(),
 	}
 	entryJSON, err := json.Marshal(entry)
+	entryJSONStr := string(entryJSON)
 	if err != nil {
 		return nil, fmt.Errorf("failed to marshal accept log entry: %w", err)
 	}
-	err = s.RedisClient.Set(ctx, acceptLogKey, entryJSON, 0).Err()
+	err = s.RedisClient.Set(ctx, acceptLogKey, entryJSONStr, 0).Err()
 	if err != nil {
 		return nil, fmt.Errorf("failed to write to accept log in redis: %w", err)
 	}
