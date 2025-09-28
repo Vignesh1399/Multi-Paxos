@@ -8,8 +8,6 @@ import (
 )
 
 func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*pb.ClientReply, error) {
-	s.Mu.Lock()
-	defer s.Mu.Unlock()
 
 	if !s.IsLeader {
 		return &pb.ClientReply{
@@ -24,7 +22,7 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 		SequenceNumber: currentSequence,
 		Message:        request,
 	}
-	quorum := (len(s.Peers)+1)/2 + 1
+	quorum := len(s.Peers)/2 + 1
 	responses := make(chan *pb.Accepted, len(s.Peers))
 	for _, peerAddr := range s.Peers {
 		go func(peer string) {
@@ -37,7 +35,7 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 			responses <- accepted
 		}(peerAddr)
 	}
-	var acceptedCount int = 1
+	var acceptedCount int = 0
 	for i := 0; i < len(s.Peers); i++ {
 		resp := <-responses
 		if resp != nil {
@@ -46,20 +44,19 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 	}
 	success := acceptedCount >= quorum
 	if success {
-		log.Printf("[Node: %s] Quorum reached for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers)+1)
+		log.Printf("[Node: %s] Quorum reached for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers))
 		commitReq := &pb.CommitRequest{
 			BallotNumber:   s.CurrentBallot,
 			SequenceNumber: currentSequence,
 			Message:        request,
 		}
 
-		go s.Commit(ctx, commitReq)
 		for _, peerAddr := range s.Peers {
 			go s.sendCommit(context.Background(), peerAddr, commitReq)
 		}
 
 	} else {
-		log.Printf("[Node: %s] Quorum FAILED for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers)+1)
+		log.Printf("[Node: %s] Quorum FAILED for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers))
 	}
 	return &pb.ClientReply{
 		BallotNumber: s.CurrentBallot,
