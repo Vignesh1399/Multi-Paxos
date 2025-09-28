@@ -52,9 +52,12 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 			SequenceNumber: currentSequence,
 			Message:        request,
 		}
+
+		go s.Commit(ctx, commitReq)
 		for _, peerAddr := range s.Peers {
 			go s.sendCommit(context.Background(), peerAddr, commitReq)
 		}
+
 	} else {
 		log.Printf("[Node: %s] Quorum FAILED for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers)+1)
 	}
