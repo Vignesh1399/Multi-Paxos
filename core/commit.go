@@ -12,6 +12,7 @@ import (
 )
 
 func (s *PaxosServer) Commit(ctx context.Context, request *pb.CommitRequest) (*emptypb.Empty, error) {
+	s.ResetElectionTimer()
 	s.Mu.Lock()
 	defer s.Mu.Unlock()
 

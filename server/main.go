@@ -34,11 +34,11 @@ func main() {
 		DB:       0,  // use default DB
 	})
 	defer rdb.Close()
-	isLeader := false
+	var state core.ServerState
 	if *port == 50051 {
-		isLeader = true
+		state = core.Leader
 	} else {
-		isLeader = false
+		state = core.Follower
 	}
 	// hard code leader nodeId
 	LeadernodeId := int64(50051)
@@ -55,7 +55,7 @@ func main() {
 		RedisClient:            rdb,
 		LastExecSeq:            0,
 		Pending:                make(map[int64]*pb.ClientRequest),
-		IsLeader:               isLeader,
+		State:                  state,
 		AcceptedSequenceNumber: 0,
 		Peers:                  peers,
 		CurrentBallot: &pb.BallotNum{

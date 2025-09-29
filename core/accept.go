@@ -13,6 +13,7 @@ import (
 )
 
 func (s *PaxosServer) Accept(ctx context.Context, request *pb.AcceptRequest) (*pb.Accepted, error) {
+	s.ResetElectionTimer()
 	s.Mu.Lock()
 	defer s.Mu.Unlock()
 	promisedBallotKey := "ballot:promised"

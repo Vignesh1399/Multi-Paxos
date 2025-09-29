@@ -9,7 +9,7 @@ import (
 
 func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*pb.ClientReply, error) {
 
-	if !s.IsLeader {
+	if s.State != Leader {
 		return &pb.ClientReply{
 			Result: false,
 		}, fmt.Errorf("%s node is not the leader", s.NodeId)

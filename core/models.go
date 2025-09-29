@@ -2,11 +2,33 @@ package core
 
 import (
 	"sync"
+	"time"
 
 	pb "paxos/proto"
 
 	"github.com/redis/go-redis/v9"
 )
+
+type ServerState int
+
+const (
+	Follower ServerState = iota
+	Candidate
+	Leader
+)
+
+func (s ServerState) String() string {
+	switch s {
+	case Follower:
+		return "Follower"
+	case Candidate:
+		return "Candidate"
+	case Leader:
+		return "Leader"
+	default:
+		return "Unknown"
+	}
+}
 
 type PaxosServer struct {
 	pb.UnimplementedPaxosServer
@@ -15,10 +37,11 @@ type PaxosServer struct {
 	LastExecSeq            int64
 	Pending                map[int64]*pb.ClientRequest
 	NodeId                 string
-	IsLeader               bool
 	AcceptedSequenceNumber int64
 	Peers                  []string
 	CurrentBallot          *pb.BallotNum
+	ElectionTimer          *time.Timer
+	State                  ServerState
 }
 
 type AcceptLogEntry struct {
