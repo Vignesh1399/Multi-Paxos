@@ -50,8 +50,24 @@ message CommitRequest {
   ClientRequest message = 3;
 }
 
+message PrepareRequest {
+  BallotNum ballot_number = 1;
+}
+
+message AcceptLogEntry {
+    int64 accept_num = 1;
+    int64 accept_seq = 2;
+    ClientRequest accept_val = 3;
+}
+
+message Promise {
+  BallotNum ballot_number = 1;
+  repeated AcceptLogEntry accept_log = 2;
+}
+
 service Paxos {
   rpc Request(ClientRequest) returns (ClientReply) {}
   rpc Accept(AcceptRequest) returns (Accepted) {}
   rpc Commit(CommitRequest) returns (google.protobuf.Empty) {}
+  rpc Prepare(PrepareRequest) returns (Promise) {}
 }
