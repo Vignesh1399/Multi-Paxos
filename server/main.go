@@ -42,7 +42,7 @@ func main() {
 		state = core.Follower
 	}
 	// hard code leader nodeId
-	LeadernodeId := int64(50051)
+	//LeadernodeId := int64(50051)
 	nodeId := fmt.Sprintf("node:%d", *port)
 	peers := []string{
 		"localhost:50051",
@@ -57,14 +57,11 @@ func main() {
 		Pending:                make(map[int64]*pb.ClientRequest),
 		State:                  state,
 		AcceptedSequenceNumber: 0,
+		CurrentBallot:          nil,
 		Peers:                  peers,
-		CurrentBallot: &pb.BallotNum{
-			BallotSequenceNumber: 1,
-			ProcessId:            LeadernodeId,
-		},
-		NodeId:              nodeId,
-		Port:                int64(*port),
-		LastPrepareReceived: time.Now(),
+		NodeId:                 nodeId,
+		Port:                   int64(*port),
+		LastPrepareReceived:    time.Now(),
 	}
 	ps.ResetElectionTimer()
 	pb.RegisterPaxosServer(s, ps)
