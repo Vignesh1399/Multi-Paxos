@@ -610,6 +610,78 @@ func (x *Promise) GetAcceptLog() []*AcceptLogEntry {
 	return nil
 }
 
+type HeartBeatRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HeartBeatRequest) Reset() {
+	*x = HeartBeatRequest{}
+	mi := &file_proto_paxos_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HeartBeatRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HeartBeatRequest) ProtoMessage() {}
+
+func (x *HeartBeatRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HeartBeatRequest.ProtoReflect.Descriptor instead.
+func (*HeartBeatRequest) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{10}
+}
+
+type HeartBeatResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *HeartBeatResponse) Reset() {
+	*x = HeartBeatResponse{}
+	mi := &file_proto_paxos_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *HeartBeatResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*HeartBeatResponse) ProtoMessage() {}
+
+func (x *HeartBeatResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use HeartBeatResponse.ProtoReflect.Descriptor instead.
+func (*HeartBeatResponse) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{11}
+}
+
 var File_proto_paxos_proto protoreflect.FileDescriptor
 
 const file_proto_paxos_proto_rawDesc = "" +
@@ -664,12 +736,15 @@ const file_proto_paxos_proto_rawDesc = "" +
 	"\rballot_number\x18\x01 \x01(\v2\n" +
 	".BallotNumR\fballotNumber\x12.\n" +
 	"\n" +
-	"accept_log\x18\x02 \x03(\v2\x0f.AcceptLogEntryR\tacceptLog2\xb5\x01\n" +
+	"accept_log\x18\x02 \x03(\v2\x0f.AcceptLogEntryR\tacceptLog\"\x12\n" +
+	"\x10HeartBeatRequest\"\x13\n" +
+	"\x11HeartBeatResponse2\xeb\x01\n" +
 	"\x05Paxos\x12)\n" +
 	"\aRequest\x12\x0e.ClientRequest\x1a\f.ClientReply\"\x00\x12%\n" +
 	"\x06Accept\x12\x0e.AcceptRequest\x1a\t.Accepted\"\x00\x122\n" +
 	"\x06Commit\x12\x0e.CommitRequest\x1a\x16.google.protobuf.Empty\"\x00\x12&\n" +
-	"\aPrepare\x12\x0f.PrepareRequest\x1a\b.Promise\"\x00B\tZ\a./protob\x06proto3"
+	"\aPrepare\x12\x0f.PrepareRequest\x1a\b.Promise\"\x00\x124\n" +
+	"\tHeartBeat\x12\x11.HeartBeatRequest\x1a\x12.HeartBeatResponse\"\x00B\tZ\a./protob\x06proto3"
 
 var (
 	file_proto_paxos_proto_rawDescOnce sync.Once
@@ -683,19 +758,21 @@ func file_proto_paxos_proto_rawDescGZIP() []byte {
 	return file_proto_paxos_proto_rawDescData
 }
 
-var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_proto_paxos_proto_goTypes = []any{
-	(*BallotNum)(nil),      // 0: BallotNum
-	(*Transaction)(nil),    // 1: Transaction
-	(*ClientRequest)(nil),  // 2: ClientRequest
-	(*ClientReply)(nil),    // 3: ClientReply
-	(*AcceptRequest)(nil),  // 4: AcceptRequest
-	(*Accepted)(nil),       // 5: Accepted
-	(*CommitRequest)(nil),  // 6: CommitRequest
-	(*PrepareRequest)(nil), // 7: PrepareRequest
-	(*AcceptLogEntry)(nil), // 8: AcceptLogEntry
-	(*Promise)(nil),        // 9: Promise
-	(*emptypb.Empty)(nil),  // 10: google.protobuf.Empty
+	(*BallotNum)(nil),         // 0: BallotNum
+	(*Transaction)(nil),       // 1: Transaction
+	(*ClientRequest)(nil),     // 2: ClientRequest
+	(*ClientReply)(nil),       // 3: ClientReply
+	(*AcceptRequest)(nil),     // 4: AcceptRequest
+	(*Accepted)(nil),          // 5: Accepted
+	(*CommitRequest)(nil),     // 6: CommitRequest
+	(*PrepareRequest)(nil),    // 7: PrepareRequest
+	(*AcceptLogEntry)(nil),    // 8: AcceptLogEntry
+	(*Promise)(nil),           // 9: Promise
+	(*HeartBeatRequest)(nil),  // 10: HeartBeatRequest
+	(*HeartBeatResponse)(nil), // 11: HeartBeatResponse
+	(*emptypb.Empty)(nil),     // 12: google.protobuf.Empty
 }
 var file_proto_paxos_proto_depIdxs = []int32{
 	1,  // 0: ClientRequest.transaction:type_name -> Transaction
@@ -714,12 +791,14 @@ var file_proto_paxos_proto_depIdxs = []int32{
 	4,  // 13: Paxos.Accept:input_type -> AcceptRequest
 	6,  // 14: Paxos.Commit:input_type -> CommitRequest
 	7,  // 15: Paxos.Prepare:input_type -> PrepareRequest
-	3,  // 16: Paxos.Request:output_type -> ClientReply
-	5,  // 17: Paxos.Accept:output_type -> Accepted
-	10, // 18: Paxos.Commit:output_type -> google.protobuf.Empty
-	9,  // 19: Paxos.Prepare:output_type -> Promise
-	16, // [16:20] is the sub-list for method output_type
-	12, // [12:16] is the sub-list for method input_type
+	10, // 16: Paxos.HeartBeat:input_type -> HeartBeatRequest
+	3,  // 17: Paxos.Request:output_type -> ClientReply
+	5,  // 18: Paxos.Accept:output_type -> Accepted
+	12, // 19: Paxos.Commit:output_type -> google.protobuf.Empty
+	9,  // 20: Paxos.Prepare:output_type -> Promise
+	11, // 21: Paxos.HeartBeat:output_type -> HeartBeatResponse
+	17, // [17:22] is the sub-list for method output_type
+	12, // [12:17] is the sub-list for method input_type
 	12, // [12:12] is the sub-list for extension type_name
 	12, // [12:12] is the sub-list for extension extendee
 	0,  // [0:12] is the sub-list for field type_name
@@ -736,7 +815,7 @@ func file_proto_paxos_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_paxos_proto_rawDesc), len(file_proto_paxos_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

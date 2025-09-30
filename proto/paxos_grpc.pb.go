@@ -20,10 +20,11 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Paxos_Request_FullMethodName = "/Paxos/Request"
-	Paxos_Accept_FullMethodName  = "/Paxos/Accept"
-	Paxos_Commit_FullMethodName  = "/Paxos/Commit"
-	Paxos_Prepare_FullMethodName = "/Paxos/Prepare"
+	Paxos_Request_FullMethodName   = "/Paxos/Request"
+	Paxos_Accept_FullMethodName    = "/Paxos/Accept"
+	Paxos_Commit_FullMethodName    = "/Paxos/Commit"
+	Paxos_Prepare_FullMethodName   = "/Paxos/Prepare"
+	Paxos_HeartBeat_FullMethodName = "/Paxos/HeartBeat"
 )
 
 // PaxosClient is the client API for Paxos service.
@@ -34,6 +35,7 @@ type PaxosClient interface {
 	Accept(ctx context.Context, in *AcceptRequest, opts ...grpc.CallOption) (*Accepted, error)
 	Commit(ctx context.Context, in *CommitRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	Prepare(ctx context.Context, in *PrepareRequest, opts ...grpc.CallOption) (*Promise, error)
+	HeartBeat(ctx context.Context, in *HeartBeatRequest, opts ...grpc.CallOption) (*HeartBeatResponse, error)
 }
 
 type paxosClient struct {
@@ -84,6 +86,16 @@ func (c *paxosClient) Prepare(ctx context.Context, in *PrepareRequest, opts ...g
 	return out, nil
 }
 
+func (c *paxosClient) HeartBeat(ctx context.Context, in *HeartBeatRequest, opts ...grpc.CallOption) (*HeartBeatResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(HeartBeatResponse)
+	err := c.cc.Invoke(ctx, Paxos_HeartBeat_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PaxosServer is the server API for Paxos service.
 // All implementations must embed UnimplementedPaxosServer
 // for forward compatibility.
@@ -92,6 +104,7 @@ type PaxosServer interface {
 	Accept(context.Context, *AcceptRequest) (*Accepted, error)
 	Commit(context.Context, *CommitRequest) (*emptypb.Empty, error)
 	Prepare(context.Context, *PrepareRequest) (*Promise, error)
+	HeartBeat(context.Context, *HeartBeatRequest) (*HeartBeatResponse, error)
 	mustEmbedUnimplementedPaxosServer()
 }
 
@@ -113,6 +126,9 @@ func (UnimplementedPaxosServer) Commit(context.Context, *CommitRequest) (*emptyp
 }
 func (UnimplementedPaxosServer) Prepare(context.Context, *PrepareRequest) (*Promise, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method Prepare not implemented")
+}
+func (UnimplementedPaxosServer) HeartBeat(context.Context, *HeartBeatRequest) (*HeartBeatResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method HeartBeat not implemented")
 }
 func (UnimplementedPaxosServer) mustEmbedUnimplementedPaxosServer() {}
 func (UnimplementedPaxosServer) testEmbeddedByValue()               {}
@@ -207,6 +223,24 @@ func _Paxos_Prepare_Handler(srv interface{}, ctx context.Context, dec func(inter
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Paxos_HeartBeat_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(HeartBeatRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaxosServer).HeartBeat(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Paxos_HeartBeat_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaxosServer).HeartBeat(ctx, req.(*HeartBeatRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Paxos_ServiceDesc is the grpc.ServiceDesc for Paxos service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -229,6 +263,10 @@ var Paxos_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "Prepare",
 			Handler:    _Paxos_Prepare_Handler,
+		},
+		{
+			MethodName: "HeartBeat",
+			Handler:    _Paxos_HeartBeat_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

@@ -42,6 +42,8 @@ type PaxosServer struct {
 	CurrentBallot          *pb.BallotNum
 	ElectionTimer          *time.Timer
 	State                  ServerState
+	LastPrepareReceived    time.Time
+	Port                   int64
 }
 
 type AcceptLogEntry struct {

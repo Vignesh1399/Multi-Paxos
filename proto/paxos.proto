@@ -65,9 +65,16 @@ message Promise {
   repeated AcceptLogEntry accept_log = 2;
 }
 
+message HeartBeatRequest {}
+
+message HeartBeatResponse {}
+
+
+
 service Paxos {
   rpc Request(ClientRequest) returns (ClientReply) {}
   rpc Accept(AcceptRequest) returns (Accepted) {}
   rpc Commit(CommitRequest) returns (google.protobuf.Empty) {}
   rpc Prepare(PrepareRequest) returns (Promise) {}
+  rpc HeartBeat(HeartBeatRequest) returns (HeartBeatResponse) {}
 }

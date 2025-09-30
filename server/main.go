@@ -10,6 +10,7 @@ import (
 	"paxos/core"
 	pb "paxos/proto"
 	"syscall"
+	"time"
 
 	"github.com/redis/go-redis/v9"
 
@@ -62,7 +63,9 @@ func main() {
 			BallotSequenceNumber: 1,
 			ProcessId:            LeadernodeId,
 		},
-		NodeId: nodeId,
+		NodeId:              nodeId,
+		Port:                int64(*port),
+		LastPrepareReceived: time.Now(),
 	})
 
 	log.Println("server listening at", lis.Addr())
