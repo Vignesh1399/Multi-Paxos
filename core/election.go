@@ -12,9 +12,9 @@ import (
 	"time"
 )
 
-const tp = 250 * time.Millisecond
+var tp = time.Duration(rand.Intn(100)+350) * time.Millisecond
 
-func randomElectionTimeout() time.Duration {
+func RandomElectionTimeout() time.Duration {
 	rand.New(rand.NewSource(time.Now().UnixNano()))
 	return time.Duration(rand.Intn(300)+300) * time.Millisecond
 }
@@ -25,7 +25,7 @@ func (s *PaxosServer) ResetElectionTimer() {
 	if s.ElectionTimer != nil {
 		s.ElectionTimer.Stop()
 	}
-	s.ElectionTimer = time.AfterFunc(randomElectionTimeout(), func() {
+	s.ElectionTimer = time.AfterFunc(RandomElectionTimeout(), func() {
 		//s.State = Candidate
 		log.Println("Election timeout, starting new election")
 		s.handleElectionTimeout()
@@ -115,7 +115,7 @@ func (s *PaxosServer) BecomeLeader() {
 	defer s.Mu.Unlock()
 	s.State = Leader
 	log.Printf("\n[Node: %s] Became Leader with ballot %v\n\n", s.NodeId, s.CurrentBallot)
-	//go startHearBeat()
+	go s.startHearBeat()
 }
 
 func (s *PaxosServer) HeartBeat(ctx context.Context, request *pb.HeartBeatRequest) (*pb.HeartBeatResponse, error) {

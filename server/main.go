@@ -51,8 +51,7 @@ func main() {
 		"localhost:50054",
 		"localhost:50055",
 	}
-
-	pb.RegisterPaxosServer(s, &core.PaxosServer{
+	ps := &core.PaxosServer{
 		RedisClient:            rdb,
 		LastExecSeq:            0,
 		Pending:                make(map[int64]*pb.ClientRequest),
@@ -66,7 +65,9 @@ func main() {
 		NodeId:              nodeId,
 		Port:                int64(*port),
 		LastPrepareReceived: time.Now(),
-	})
+	}
+	ps.ResetElectionTimer()
+	pb.RegisterPaxosServer(s, ps)
 
 	log.Println("server listening at", lis.Addr())
 	go func() {
