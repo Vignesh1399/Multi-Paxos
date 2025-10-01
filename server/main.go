@@ -63,9 +63,6 @@ func main() {
 		Port:                   int64(*port),
 		LastPrepareReceived:    time.Now(),
 	}
-	// if *port == 50051 {
-	// 	ps.BecomeLeader()
-	// }
 	ps.ResetElectionTimer()
 	pb.RegisterPaxosServer(s, ps)
 
