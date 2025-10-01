@@ -37,9 +37,7 @@ func (s *PaxosServer) Prepare(ctx context.Context, request *pb.PrepareRequest) (
 		}, nil
 	}
 	log.Printf("[Node: %s] Rejected vote for candidate with ballot %v (our ballot is %v)\n", s.NodeId, request.GetBallotNumber(), s.CurrentBallot)
-	return &pb.Promise{
-		BallotNumber: s.CurrentBallot,
-	}, nil
+	return nil, fmt.Errorf("rejected vote for candidate with ballot %v (our ballot is %v)", request.GetBallotNumber(), s.CurrentBallot)
 }
 
 func (s *PaxosServer) GetAcceptLog() ([]*pb.AcceptLogEntry, error) {

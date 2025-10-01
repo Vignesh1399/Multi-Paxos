@@ -43,7 +43,7 @@ func main() {
 	}
 	// hard code leader nodeId
 	//LeadernodeId := int64(50051)
-	nodeId := fmt.Sprintf("node:%d", *port)
+	nodeId := fmt.Sprintf("localhost:%d", *port)
 	peers := []string{
 		"localhost:50051",
 		"localhost:50052",
@@ -63,6 +63,9 @@ func main() {
 		Port:                   int64(*port),
 		LastPrepareReceived:    time.Now(),
 	}
+	// if *port == 50051 {
+	// 	ps.BecomeLeader()
+	// }
 	ps.ResetElectionTimer()
 	pb.RegisterPaxosServer(s, ps)
 

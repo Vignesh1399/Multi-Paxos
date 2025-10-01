@@ -15,7 +15,7 @@ func Connect(node string) (*grpc.ClientConn, error) {
 	if err != nil {
 		log.Println("Failed to connect to node ", node, "error", err)
 	} else {
-		log.Println("Connected to node: ", node)
+		// log.Println("Connected to node: ", node)
 		return conn, nil
 	}
 	return nil, fmt.Errorf("failed to connect to node %s", node)

@@ -3,7 +3,6 @@ package core
 import (
 	"context"
 	"encoding/json"
-	"fmt"
 	"log"
 	"math/rand"
 	pb "paxos/proto"
@@ -12,20 +11,18 @@ import (
 	"time"
 )
 
-var tp = time.Duration(rand.Intn(100)+350) * time.Millisecond
+var tp = time.Duration(rand.Intn(100)+500) * time.Millisecond
 
-func RandomElectionTimeout() time.Duration {
-	rand.New(rand.NewSource(time.Now().UnixNano()))
-	return time.Duration(rand.Intn(300)+300) * time.Millisecond
-}
+// func RandomElectionTimeout() time.Duration {
+// 	rand.New(rand.NewSource(time.Now().UnixNano()))
+// 	return time.Duration(rand.Intn(300)+500) * time.Millisecond
+// }
 
 func (s *PaxosServer) ResetElectionTimer() {
-	s.Mu.Lock()
-	defer s.Mu.Unlock()
 	if s.ElectionTimer != nil {
 		s.ElectionTimer.Stop()
 	}
-	s.ElectionTimer = time.AfterFunc(RandomElectionTimeout(), func() {
+	s.ElectionTimer = time.AfterFunc(tp, func() {
 		//s.State = Candidate
 		log.Println("Election timeout, starting new election")
 		s.handleElectionTimeout()
@@ -33,6 +30,9 @@ func (s *PaxosServer) ResetElectionTimer() {
 }
 
 func (s *PaxosServer) handleElectionTimeout() {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
+
 	if time.Since(s.LastPrepareReceived) < tp {
 		log.Printf("[Node: %s] received a Prepare message recently.\n", s.NodeId)
 		s.ResetElectionTimer()
@@ -45,10 +45,12 @@ func (s *PaxosServer) handleElectionTimeout() {
 func (s *PaxosServer) startElection() {
 	s.State = Candidate
 	log.Printf("[Node: %s] Starting new election.\n", s.NodeId)
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel() // Important: ensures the context is cleaned up
 
 	if s.CurrentBallot == nil {
 		minBallotKey := "ballot:promised"
-		ballotJSON, err := s.RedisClient.Get(context.Background(), minBallotKey).Result()
+		ballotJSON, err := s.RedisClient.Get(ctx, minBallotKey).Result()
 		// Ballot json str to Ballot object
 		var lastBallot *pb.BallotNum
 		if err == nil {
@@ -59,7 +61,7 @@ func (s *PaxosServer) startElection() {
 	}
 	if s.CurrentBallot == nil {
 		s.CurrentBallot = &pb.BallotNum{
-			BallotSequenceNumber: 1,
+			BallotSequenceNumber: 0,
 			ProcessId:            s.Port,
 		}
 	}
@@ -84,13 +86,13 @@ func (s *PaxosServer) startElection() {
 			continue
 		}
 		wg.Go(func() {
-			promise, err := s.sendPrepare(context.Background(), peerAddr, prepareRequest)
+			promise, err := s.sendPrepare(ctx, peerAddr, prepareRequest)
 			if err != nil {
 				log.Printf("[Node: %s] Error sending Prepare to %s: %v\n", s.NodeId, peerAddr, err)
-				promises <- nil
-				return
+				//return
+			} else {
+				promises <- promise
 			}
-			promises <- promise
 		})
 	}
 	wg.Wait()
@@ -98,10 +100,13 @@ func (s *PaxosServer) startElection() {
 
 	var receivedPromises []*pb.Promise
 	for promise := range promises {
+		if promise == nil {
+			continue
+		}
 		receivedPromises = append(receivedPromises, promise)
 	}
 	if len(receivedPromises) >= quorum {
-		fmt.Printf("[Node: %s] Quorum of promises received.\n", s.NodeId)
+		log.Printf("[Node: %s] Quorum of promises received.\n", s.NodeId)
 		s.BecomeLeader()
 	} else {
 		log.Printf("[Node: %s] Quorum of promises not received.\n", s.NodeId)
@@ -111,21 +116,21 @@ func (s *PaxosServer) startElection() {
 }
 
 func (s *PaxosServer) BecomeLeader() {
-	s.Mu.Lock()
-	defer s.Mu.Unlock()
 	s.State = Leader
 	log.Printf("\n[Node: %s] Became Leader with ballot %v\n\n", s.NodeId, s.CurrentBallot)
 	go s.startHearBeat()
 }
 
 func (s *PaxosServer) HeartBeat(ctx context.Context, request *pb.HeartBeatRequest) (*pb.HeartBeatResponse, error) {
-	log.Printf("[Node %s] HearBeat received from leader\n", s.NodeId)
+	//log.Printf("[Node %s] HearBeat received from leader\n", s.NodeId)
+	//s.ElectionTimer.Stop()
 	s.ResetElectionTimer()
+	s.LastPrepareReceived = time.Now()
 	return &pb.HeartBeatResponse{}, nil
 }
 
 func (s *PaxosServer) startHearBeat() {
-	ticker := time.NewTicker(150 * time.Microsecond)
+	ticker := time.NewTicker(150 * time.Millisecond)
 	defer ticker.Stop()
 
 	for {
@@ -139,6 +144,7 @@ func (s *PaxosServer) startHearBeat() {
 		s.Mu.Unlock()
 		for _, peerAddr := range s.Peers {
 			if peerAddr == s.NodeId {
+				s.ResetElectionTimer()
 				continue
 			}
 			go s.SendHeartBeat(peerAddr)
@@ -149,12 +155,16 @@ func (s *PaxosServer) startHearBeat() {
 func (s *PaxosServer) SendHeartBeat(peer string) {
 	conn, err := utils.Connect(peer)
 	if err != nil {
-		log.Printf("[Node: %s] Cannot connect to send hearbeat to %s: %v\n", s.NodeId, peer, err)
+		// log.Printf("[Node: %s] Cannot connect to send hearbeat to %s: %v\n", s.NodeId, peer, err)
 		return
 	}
 	defer conn.Close()
 
 	client := pb.NewPaxosClient(conn)
-	client.HeartBeat(context.Background(), &pb.HeartBeatRequest{})
-	log.Printf("[Node: %s] Sent hearbeat to %s\n", s.NodeId, peer)
+	_, err = client.HeartBeat(context.Background(), &pb.HeartBeatRequest{})
+	if err != nil {
+		// log.Printf("[Node: %s] Error sending hearbeat to %s: %v\n", s.NodeId, peer, err)
+		return
+	}
+	//log.Printf("[Node: %s] Sent hearbeat to %s\n", s.NodeId, peer)
 }
