@@ -25,6 +25,7 @@ const (
 	Paxos_Commit_FullMethodName    = "/Paxos/Commit"
 	Paxos_Prepare_FullMethodName   = "/Paxos/Prepare"
 	Paxos_HeartBeat_FullMethodName = "/Paxos/HeartBeat"
+	Paxos_NewView_FullMethodName   = "/Paxos/NewView"
 )
 
 // PaxosClient is the client API for Paxos service.
@@ -36,6 +37,7 @@ type PaxosClient interface {
 	Commit(ctx context.Context, in *CommitRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 	Prepare(ctx context.Context, in *PrepareRequest, opts ...grpc.CallOption) (*Promise, error)
 	HeartBeat(ctx context.Context, in *HeartBeatRequest, opts ...grpc.CallOption) (*HeartBeatResponse, error)
+	NewView(ctx context.Context, in *NewViewRequest, opts ...grpc.CallOption) (*NewViewResponse, error)
 }
 
 type paxosClient struct {
@@ -96,6 +98,16 @@ func (c *paxosClient) HeartBeat(ctx context.Context, in *HeartBeatRequest, opts 
 	return out, nil
 }
 
+func (c *paxosClient) NewView(ctx context.Context, in *NewViewRequest, opts ...grpc.CallOption) (*NewViewResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(NewViewResponse)
+	err := c.cc.Invoke(ctx, Paxos_NewView_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PaxosServer is the server API for Paxos service.
 // All implementations must embed UnimplementedPaxosServer
 // for forward compatibility.
@@ -105,6 +117,7 @@ type PaxosServer interface {
 	Commit(context.Context, *CommitRequest) (*emptypb.Empty, error)
 	Prepare(context.Context, *PrepareRequest) (*Promise, error)
 	HeartBeat(context.Context, *HeartBeatRequest) (*HeartBeatResponse, error)
+	NewView(context.Context, *NewViewRequest) (*NewViewResponse, error)
 	mustEmbedUnimplementedPaxosServer()
 }
 
@@ -129,6 +142,9 @@ func (UnimplementedPaxosServer) Prepare(context.Context, *PrepareRequest) (*Prom
 }
 func (UnimplementedPaxosServer) HeartBeat(context.Context, *HeartBeatRequest) (*HeartBeatResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method HeartBeat not implemented")
+}
+func (UnimplementedPaxosServer) NewView(context.Context, *NewViewRequest) (*NewViewResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method NewView not implemented")
 }
 func (UnimplementedPaxosServer) mustEmbedUnimplementedPaxosServer() {}
 func (UnimplementedPaxosServer) testEmbeddedByValue()               {}
@@ -241,6 +257,24 @@ func _Paxos_HeartBeat_Handler(srv interface{}, ctx context.Context, dec func(int
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Paxos_NewView_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(NewViewRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaxosServer).NewView(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Paxos_NewView_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaxosServer).NewView(ctx, req.(*NewViewRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Paxos_ServiceDesc is the grpc.ServiceDesc for Paxos service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -267,6 +301,10 @@ var Paxos_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "HeartBeat",
 			Handler:    _Paxos_HeartBeat_Handler,
+		},
+		{
+			MethodName: "NewView",
+			Handler:    _Paxos_NewView_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

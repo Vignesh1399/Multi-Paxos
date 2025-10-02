@@ -610,6 +610,110 @@ func (x *Promise) GetAcceptLog() []*AcceptLogEntry {
 	return nil
 }
 
+type NewViewRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	BallotNumber  *BallotNum             `protobuf:"bytes,1,opt,name=ballot_number,json=ballotNumber,proto3" json:"ballot_number,omitempty"`
+	AcceptLog     []*AcceptLogEntry      `protobuf:"bytes,2,rep,name=accept_log,json=acceptLog,proto3" json:"accept_log,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NewViewRequest) Reset() {
+	*x = NewViewRequest{}
+	mi := &file_proto_paxos_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NewViewRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NewViewRequest) ProtoMessage() {}
+
+func (x *NewViewRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NewViewRequest.ProtoReflect.Descriptor instead.
+func (*NewViewRequest) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *NewViewRequest) GetBallotNumber() *BallotNum {
+	if x != nil {
+		return x.BallotNumber
+	}
+	return nil
+}
+
+func (x *NewViewRequest) GetAcceptLog() []*AcceptLogEntry {
+	if x != nil {
+		return x.AcceptLog
+	}
+	return nil
+}
+
+type NewViewResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	AcceptedLog   []*Accepted            `protobuf:"bytes,1,rep,name=accepted_log,json=acceptedLog,proto3" json:"accepted_log,omitempty"`
+	NodeId        string                 `protobuf:"bytes,2,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NewViewResponse) Reset() {
+	*x = NewViewResponse{}
+	mi := &file_proto_paxos_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NewViewResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NewViewResponse) ProtoMessage() {}
+
+func (x *NewViewResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NewViewResponse.ProtoReflect.Descriptor instead.
+func (*NewViewResponse) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *NewViewResponse) GetAcceptedLog() []*Accepted {
+	if x != nil {
+		return x.AcceptedLog
+	}
+	return nil
+}
+
+func (x *NewViewResponse) GetNodeId() string {
+	if x != nil {
+		return x.NodeId
+	}
+	return ""
+}
+
 type HeartBeatRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	unknownFields protoimpl.UnknownFields
@@ -618,7 +722,7 @@ type HeartBeatRequest struct {
 
 func (x *HeartBeatRequest) Reset() {
 	*x = HeartBeatRequest{}
-	mi := &file_proto_paxos_proto_msgTypes[10]
+	mi := &file_proto_paxos_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -630,7 +734,7 @@ func (x *HeartBeatRequest) String() string {
 func (*HeartBeatRequest) ProtoMessage() {}
 
 func (x *HeartBeatRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_paxos_proto_msgTypes[10]
+	mi := &file_proto_paxos_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -643,7 +747,7 @@ func (x *HeartBeatRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HeartBeatRequest.ProtoReflect.Descriptor instead.
 func (*HeartBeatRequest) Descriptor() ([]byte, []int) {
-	return file_proto_paxos_proto_rawDescGZIP(), []int{10}
+	return file_proto_paxos_proto_rawDescGZIP(), []int{12}
 }
 
 type HeartBeatResponse struct {
@@ -654,7 +758,7 @@ type HeartBeatResponse struct {
 
 func (x *HeartBeatResponse) Reset() {
 	*x = HeartBeatResponse{}
-	mi := &file_proto_paxos_proto_msgTypes[11]
+	mi := &file_proto_paxos_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -666,7 +770,7 @@ func (x *HeartBeatResponse) String() string {
 func (*HeartBeatResponse) ProtoMessage() {}
 
 func (x *HeartBeatResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_proto_paxos_proto_msgTypes[11]
+	mi := &file_proto_paxos_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -679,7 +783,7 @@ func (x *HeartBeatResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HeartBeatResponse.ProtoReflect.Descriptor instead.
 func (*HeartBeatResponse) Descriptor() ([]byte, []int) {
-	return file_proto_paxos_proto_rawDescGZIP(), []int{11}
+	return file_proto_paxos_proto_rawDescGZIP(), []int{13}
 }
 
 var File_proto_paxos_proto protoreflect.FileDescriptor
@@ -737,15 +841,24 @@ const file_proto_paxos_proto_rawDesc = "" +
 	"\rballot_number\x18\x01 \x01(\v2\n" +
 	".BallotNumR\fballotNumber\x12.\n" +
 	"\n" +
-	"accept_log\x18\x02 \x03(\v2\x0f.AcceptLogEntryR\tacceptLog\"\x12\n" +
+	"accept_log\x18\x02 \x03(\v2\x0f.AcceptLogEntryR\tacceptLog\"q\n" +
+	"\x0eNewViewRequest\x12/\n" +
+	"\rballot_number\x18\x01 \x01(\v2\n" +
+	".BallotNumR\fballotNumber\x12.\n" +
+	"\n" +
+	"accept_log\x18\x02 \x03(\v2\x0f.AcceptLogEntryR\tacceptLog\"X\n" +
+	"\x0fNewViewResponse\x12,\n" +
+	"\faccepted_log\x18\x01 \x03(\v2\t.AcceptedR\vacceptedLog\x12\x17\n" +
+	"\anode_id\x18\x02 \x01(\tR\x06nodeId\"\x12\n" +
 	"\x10HeartBeatRequest\"\x13\n" +
-	"\x11HeartBeatResponse2\xeb\x01\n" +
+	"\x11HeartBeatResponse2\x9b\x02\n" +
 	"\x05Paxos\x12)\n" +
 	"\aRequest\x12\x0e.ClientRequest\x1a\f.ClientReply\"\x00\x12%\n" +
 	"\x06Accept\x12\x0e.AcceptRequest\x1a\t.Accepted\"\x00\x122\n" +
 	"\x06Commit\x12\x0e.CommitRequest\x1a\x16.google.protobuf.Empty\"\x00\x12&\n" +
 	"\aPrepare\x12\x0f.PrepareRequest\x1a\b.Promise\"\x00\x124\n" +
-	"\tHeartBeat\x12\x11.HeartBeatRequest\x1a\x12.HeartBeatResponse\"\x00B\tZ\a./protob\x06proto3"
+	"\tHeartBeat\x12\x11.HeartBeatRequest\x1a\x12.HeartBeatResponse\"\x00\x12.\n" +
+	"\aNewView\x12\x0f.NewViewRequest\x1a\x10.NewViewResponse\"\x00B\tZ\a./protob\x06proto3"
 
 var (
 	file_proto_paxos_proto_rawDescOnce sync.Once
@@ -759,7 +872,7 @@ func file_proto_paxos_proto_rawDescGZIP() []byte {
 	return file_proto_paxos_proto_rawDescData
 }
 
-var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_proto_paxos_proto_goTypes = []any{
 	(*BallotNum)(nil),         // 0: BallotNum
 	(*Transaction)(nil),       // 1: Transaction
@@ -771,9 +884,11 @@ var file_proto_paxos_proto_goTypes = []any{
 	(*PrepareRequest)(nil),    // 7: PrepareRequest
 	(*AcceptLogEntry)(nil),    // 8: AcceptLogEntry
 	(*Promise)(nil),           // 9: Promise
-	(*HeartBeatRequest)(nil),  // 10: HeartBeatRequest
-	(*HeartBeatResponse)(nil), // 11: HeartBeatResponse
-	(*emptypb.Empty)(nil),     // 12: google.protobuf.Empty
+	(*NewViewRequest)(nil),    // 10: NewViewRequest
+	(*NewViewResponse)(nil),   // 11: NewViewResponse
+	(*HeartBeatRequest)(nil),  // 12: HeartBeatRequest
+	(*HeartBeatResponse)(nil), // 13: HeartBeatResponse
+	(*emptypb.Empty)(nil),     // 14: google.protobuf.Empty
 }
 var file_proto_paxos_proto_depIdxs = []int32{
 	1,  // 0: ClientRequest.transaction:type_name -> Transaction
@@ -789,21 +904,26 @@ var file_proto_paxos_proto_depIdxs = []int32{
 	2,  // 10: AcceptLogEntry.accept_val:type_name -> ClientRequest
 	0,  // 11: Promise.ballot_number:type_name -> BallotNum
 	8,  // 12: Promise.accept_log:type_name -> AcceptLogEntry
-	2,  // 13: Paxos.Request:input_type -> ClientRequest
-	4,  // 14: Paxos.Accept:input_type -> AcceptRequest
-	6,  // 15: Paxos.Commit:input_type -> CommitRequest
-	7,  // 16: Paxos.Prepare:input_type -> PrepareRequest
-	10, // 17: Paxos.HeartBeat:input_type -> HeartBeatRequest
-	3,  // 18: Paxos.Request:output_type -> ClientReply
-	5,  // 19: Paxos.Accept:output_type -> Accepted
-	12, // 20: Paxos.Commit:output_type -> google.protobuf.Empty
-	9,  // 21: Paxos.Prepare:output_type -> Promise
-	11, // 22: Paxos.HeartBeat:output_type -> HeartBeatResponse
-	18, // [18:23] is the sub-list for method output_type
-	13, // [13:18] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	0,  // 13: NewViewRequest.ballot_number:type_name -> BallotNum
+	8,  // 14: NewViewRequest.accept_log:type_name -> AcceptLogEntry
+	5,  // 15: NewViewResponse.accepted_log:type_name -> Accepted
+	2,  // 16: Paxos.Request:input_type -> ClientRequest
+	4,  // 17: Paxos.Accept:input_type -> AcceptRequest
+	6,  // 18: Paxos.Commit:input_type -> CommitRequest
+	7,  // 19: Paxos.Prepare:input_type -> PrepareRequest
+	12, // 20: Paxos.HeartBeat:input_type -> HeartBeatRequest
+	10, // 21: Paxos.NewView:input_type -> NewViewRequest
+	3,  // 22: Paxos.Request:output_type -> ClientReply
+	5,  // 23: Paxos.Accept:output_type -> Accepted
+	14, // 24: Paxos.Commit:output_type -> google.protobuf.Empty
+	9,  // 25: Paxos.Prepare:output_type -> Promise
+	13, // 26: Paxos.HeartBeat:output_type -> HeartBeatResponse
+	11, // 27: Paxos.NewView:output_type -> NewViewResponse
+	22, // [22:28] is the sub-list for method output_type
+	16, // [16:22] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_proto_paxos_proto_init() }
@@ -817,7 +937,7 @@ func file_proto_paxos_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_paxos_proto_rawDesc), len(file_proto_paxos_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

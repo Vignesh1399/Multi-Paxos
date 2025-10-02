@@ -141,51 +141,51 @@ func (s *PaxosServer) startElection() {
 func (s *PaxosServer) BecomeLeader() {
 	s.State = Leader
 	log.Printf("\n[Node: %s] Became Leader with ballot %v\n\n", s.NodeId, s.CurrentBallot)
-	s.fillLogGaps()
+	s.ProposeNewView()
 	go s.startHearBeat()
 }
 
-func (s *PaxosServer) fillLogGaps() {
-	for seq := s.LastExecSeq + 1; seq <= s.HighAcceptedSequenceNumber; seq++ {
-		_, hasEntry := s.AllAcceptedEntries[seq]
-		if !hasEntry {
-			noOpRequest := &pb.ClientRequest{
-				Transaction: &pb.Transaction{
-					FromClientId: "A",
-					ToClientId:   "A",
-					Amount:       0,
-				},
-				Timestamp: time.Now().UnixNano(),
-				ClientId:  "A",
-			}
-			go func() {
-				acceptReq := &pb.AcceptRequest{
-					BallotNumber:   s.CurrentBallot,
-					SequenceNumber: seq,
-					Message:        noOpRequest,
-				}
-				quorum := len(s.Peers)/2 + 1
-				acceptedCount := s.BroadcastAcceptAndWaitForVotes(context.Background(), acceptReq)
-				success := acceptedCount >= quorum
-				if success {
-					log.Printf("[Node: %s] Quorum reached for seq %d (%d/%d votes)\n", s.NodeId, seq, acceptedCount, len(s.Peers))
-					commitReq := &pb.CommitRequest{
-						BallotNumber:   s.CurrentBallot,
-						SequenceNumber: seq,
-						Message:        noOpRequest,
-					}
+// func (s *PaxosServer) fillLogGaps() {
+// 	for seq := s.LastExecSeq + 1; seq <= s.HighAcceptedSequenceNumber; seq++ {
+// 		_, hasEntry := s.AllAcceptedEntries[seq]
+// 		if !hasEntry {
+// 			noOpRequest := &pb.ClientRequest{
+// 				Transaction: &pb.Transaction{
+// 					FromClientId: "A",
+// 					ToClientId:   "A",
+// 					Amount:       0,
+// 				},
+// 				Timestamp: time.Now().UnixNano(),
+// 				ClientId:  "A",
+// 			}
+// 			go func() {
+// 				acceptReq := &pb.AcceptRequest{
+// 					BallotNumber:   s.CurrentBallot,
+// 					SequenceNumber: seq,
+// 					Message:        noOpRequest,
+// 				}
+// 				quorum := len(s.Peers)/2 + 1
+// 				acceptedCount := s.BroadcastAcceptAndWaitForVotes(context.Background(), acceptReq)
+// 				success := acceptedCount >= quorum
+// 				if success {
+// 					log.Printf("[Node: %s] Quorum reached for seq %d (%d/%d votes)\n", s.NodeId, seq, acceptedCount, len(s.Peers))
+// 					commitReq := &pb.CommitRequest{
+// 						BallotNumber:   s.CurrentBallot,
+// 						SequenceNumber: seq,
+// 						Message:        noOpRequest,
+// 					}
 
-					for _, peerAddr := range s.Peers {
-						go s.sendCommit(context.Background(), peerAddr, commitReq)
-					}
+// 					for _, peerAddr := range s.Peers {
+// 						go s.sendCommit(context.Background(), peerAddr, commitReq)
+// 					}
 
-				} else {
-					log.Printf("[Node: %s] Quorum FAILED for seq %d (%d/%d votes)\n", s.NodeId, seq, acceptedCount, len(s.Peers))
-				}
-			}()
-		}
-	}
-}
+// 				} else {
+// 					log.Printf("[Node: %s] Quorum FAILED for seq %d (%d/%d votes)\n", s.NodeId, seq, acceptedCount, len(s.Peers))
+// 				}
+// 			}()
+// 		}
+// 	}
+// }
 
 func (s *PaxosServer) HeartBeat(ctx context.Context, request *pb.HeartBeatRequest) (*pb.HeartBeatResponse, error) {
 	//log.Printf("[Node %s] HearBeat received from leader\n", s.NodeId)

@@ -65,6 +65,17 @@ message Promise {
   repeated AcceptLogEntry accept_log = 2;
 }
 
+message NewViewRequest {
+  BallotNum ballot_number = 1;
+  repeated AcceptLogEntry accept_log = 2;
+}
+
+message NewViewResponse {
+  repeated Accepted accepted_log = 1;
+  string node_id = 2;
+}
+
+
 message HeartBeatRequest {}
 
 message HeartBeatResponse {}
@@ -77,4 +88,5 @@ service Paxos {
   rpc Commit(CommitRequest) returns (google.protobuf.Empty) {}
   rpc Prepare(PrepareRequest) returns (Promise) {}
   rpc HeartBeat(HeartBeatRequest) returns (HeartBeatResponse) {}
+  rpc NewView(NewViewRequest) returns (NewViewResponse) {}
 }

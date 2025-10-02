@@ -4,10 +4,13 @@ import (
 	"context"
 	"fmt"
 	"log"
+	"strconv"
+	"time"
 
 	pb "paxos/proto"
 	"paxos/utils"
 
+	"github.com/redis/go-redis/v9"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
@@ -15,6 +18,20 @@ func (s *PaxosServer) Commit(ctx context.Context, request *pb.CommitRequest) (*e
 	s.ResetElectionTimer()
 	s.Mu.Lock()
 	defer s.Mu.Unlock()
+
+	if s.LastExecSeq == 0 {
+		redisCtx, cancel := context.WithTimeout(context.Background(), time.Second)
+		lastSeqStr, err := s.RedisClient.Get(redisCtx, "last_seq").Result()
+		cancel()
+		if err == nil {
+			valInt, parseErr := strconv.ParseInt(lastSeqStr, 10, 64)
+			if parseErr == nil {
+				s.LastExecSeq = valInt
+				log.Printf("[Node: %s] Recovered last executed sequence from Redis: %d", s.NodeId, s.LastExecSeq)
+			}
+		}
+
+	}
 
 	seq := request.GetSequenceNumber()
 	msg := request.GetMessage()
@@ -41,19 +58,29 @@ func (s *PaxosServer) Commit(ctx context.Context, request *pb.CommitRequest) (*e
 		}
 		delete(s.Pending, nextSeq)
 		s.LastExecSeq = nextSeq
+		log.Printf("[Node: %s] Successfully executed and persisted sequence %d.", s.NodeId, nextSeq)
 	}
 	return &emptypb.Empty{}, nil
 }
 
 func (s *PaxosServer) executeTransaction(ctx context.Context, seq int64, msg *pb.ClientRequest) error {
+	idempotencyKey := fmt.Sprintf("tx_id:%s_%d", msg.GetClientId(), msg.GetTimestamp())
+	_, err := s.RedisClient.Get(ctx, idempotencyKey).Result()
+	if err == nil {
+		log.Printf("[Node: %s] Detected duplicate transaction for seq %d (key: %s)", s.NodeId, seq, idempotencyKey)
+		return nil
+	}
+	if err != redis.Nil {
+		return fmt.Errorf("failed to check idempotency key for seq %d: %v", seq, err)
+	}
 	pipe := s.RedisClient.TxPipeline()
-	pipe.Set(ctx, fmt.Sprintf("id_%s_timestamp_%d", msg.GetClientId(), msg.GetTimestamp()), "1", 0)
 	pipe.SetNX(ctx, msg.GetTransaction().GetFromClientId(), 10, 0)
 	pipe.SetNX(ctx, msg.GetTransaction().GetToClientId(), 10, 0)
 	pipe.IncrBy(ctx, msg.GetTransaction().GetFromClientId(), -int64(msg.GetTransaction().GetAmount()))
 	pipe.IncrBy(ctx, msg.GetTransaction().GetToClientId(), int64(msg.GetTransaction().GetAmount()))
 	pipe.Set(ctx, "last_seq", seq, 0)
-	_, err := pipe.Exec(ctx)
+	pipe.Set(ctx, idempotencyKey, "done", 0)
+	_, err = pipe.Exec(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to execute transaction: %v", err)
 	}
