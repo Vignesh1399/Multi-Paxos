@@ -24,7 +24,6 @@ func (s *PaxosServer) ResetElectionTimer() {
 	}
 	s.ElectionTimer = time.AfterFunc(tp, func() {
 		//s.State = Candidate
-		log.Println("Election timeout, starting new election")
 		s.handleElectionTimeout()
 	})
 }
