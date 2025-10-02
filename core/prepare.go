@@ -31,6 +31,7 @@ func (s *PaxosServer) Prepare(ctx context.Context, request *pb.PrepareRequest) (
 		if err != nil {
 			return nil, fmt.Errorf("failed to get accept log: %w", err)
 		}
+		s.State = Follower
 		return &pb.Promise{
 			BallotNumber: s.CurrentBallot,
 			AcceptLog:    acceptLog,
