@@ -41,10 +41,10 @@ func (s *PaxosServer) Accept(ctx context.Context, request *pb.AcceptRequest) (*p
 	}
 	acceptLogKey := fmt.Sprintf("accept_log:%d", request.GetSequenceNumber())
 
-	entry := &AcceptLogEntry{
-		Ballot:         request.GetBallotNumber(),
-		Message:        request.GetMessage(),
-		SequenceNumber: request.GetSequenceNumber(),
+	entry := &pb.AcceptLogEntry{
+		AcceptNum: request.GetBallotNumber(),
+		AcceptVal: request.GetMessage(),
+		AcceptSeq: request.GetSequenceNumber(),
 	}
 	entryJSON, err := json.Marshal(entry)
 	entryJSONStr := string(entryJSON)
@@ -80,4 +80,27 @@ func (s *PaxosServer) sendAccept(ctx context.Context, peer string, request *pb.A
 	}
 	return accepted, nil
 
+}
+
+func (s *PaxosServer) BroadcastAcceptAndWaitForVotes(ctx context.Context, request *pb.AcceptRequest) int {
+	responses := make(chan *pb.Accepted, len(s.Peers))
+	for _, peerAddr := range s.Peers {
+		go func(peer string) {
+			accepted, err := s.sendAccept(ctx, peer, request)
+			if err != nil {
+				log.Printf("[Node: %s] Error sending Accept to %s: %v\n", s.NodeId, peer, err)
+				responses <- nil
+				return
+			}
+			responses <- accepted
+		}(peerAddr)
+	}
+	var acceptedCount int = 0
+	for i := 0; i < len(s.Peers); i++ {
+		resp := <-responses
+		if resp != nil {
+			acceptedCount++
+		}
+	}
+	return acceptedCount
 }

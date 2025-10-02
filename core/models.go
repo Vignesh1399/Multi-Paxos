@@ -32,22 +32,17 @@ func (s ServerState) String() string {
 
 type PaxosServer struct {
 	pb.UnimplementedPaxosServer
-	RedisClient            *redis.Client
-	Mu                     sync.Mutex
-	LastExecSeq            int64
-	Pending                map[int64]*pb.ClientRequest
-	NodeId                 string
-	AcceptedSequenceNumber int64
-	Peers                  []string
-	CurrentBallot          *pb.BallotNum
-	ElectionTimer          *time.Timer
-	State                  ServerState
-	LastPrepareReceived    time.Time
-	Port                   int64
-}
-
-type AcceptLogEntry struct {
-	Ballot         *pb.BallotNum
-	Message        *pb.ClientRequest
-	SequenceNumber int64
+	RedisClient                *redis.Client
+	Mu                         sync.Mutex
+	LastExecSeq                int64
+	Pending                    map[int64]*pb.ClientRequest
+	NodeId                     string
+	Peers                      []string
+	CurrentBallot              *pb.BallotNum
+	ElectionTimer              *time.Timer
+	State                      ServerState
+	LastPrepareReceived        time.Time
+	Port                       int64
+	AllAcceptedEntries         map[int64]*pb.AcceptLogEntry
+	HighAcceptedSequenceNumber int64
 }

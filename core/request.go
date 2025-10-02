@@ -14,8 +14,8 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 			Result: false,
 		}, fmt.Errorf("%s node is not the leader", s.NodeId)
 	}
-	s.AcceptedSequenceNumber++
-	currentSequence := s.AcceptedSequenceNumber
+	s.HighAcceptedSequenceNumber++
+	currentSequence := s.HighAcceptedSequenceNumber
 	log.Printf("%s Leader received request, assigning seq %d\n", s.NodeId, currentSequence)
 	acceptReq := &pb.AcceptRequest{
 		BallotNumber:   s.CurrentBallot,
@@ -23,25 +23,7 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 		Message:        request,
 	}
 	quorum := len(s.Peers)/2 + 1
-	responses := make(chan *pb.Accepted, len(s.Peers))
-	for _, peerAddr := range s.Peers {
-		go func(peer string) {
-			accepted, err := s.sendAccept(ctx, peer, acceptReq)
-			if err != nil {
-				log.Printf("[Node: %s] Error sending Accept to %s: %v\n", s.NodeId, peer, err)
-				responses <- nil
-				return
-			}
-			responses <- accepted
-		}(peerAddr)
-	}
-	var acceptedCount int = 0
-	for i := 0; i < len(s.Peers); i++ {
-		resp := <-responses
-		if resp != nil {
-			acceptedCount++
-		}
-	}
+	acceptedCount := s.BroadcastAcceptAndWaitForVotes(ctx, acceptReq)
 	success := acceptedCount >= quorum
 	if success {
 		log.Printf("[Node: %s] Quorum reached for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers))
@@ -57,6 +39,10 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 
 	} else {
 		log.Printf("[Node: %s] Quorum FAILED for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers))
+		s.BecomeFollower()
+		return &pb.ClientReply{
+			Result: false,
+		}, fmt.Errorf("%s Accept Quorum failed for Node", s.NodeId)
 	}
 	return &pb.ClientReply{
 		BallotNumber: s.CurrentBallot,

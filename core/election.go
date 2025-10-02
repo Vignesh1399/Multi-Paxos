@@ -81,6 +81,14 @@ func (s *PaxosServer) startElection() {
 		AcceptLog:    localLog,
 	}
 
+	minBallotKey := "ballot:promised"
+	currentBallotJSON, _ := json.Marshal(s.CurrentBallot)
+	currentBallotJSONStr := string(currentBallotJSON)
+	err := s.RedisClient.Set(context.Background(), minBallotKey, currentBallotJSONStr, 0).Err()
+	if err != nil {
+		log.Printf("[Node: %s] Failed to persist min_ballot to Redis: %v\n", s.NodeId, err)
+	}
+
 	for _, peerAddr := range s.Peers {
 		if peerAddr == s.NodeId {
 			continue
@@ -104,6 +112,22 @@ func (s *PaxosServer) startElection() {
 			continue
 		}
 		receivedPromises = append(receivedPromises, promise)
+		for _, entry := range promise.GetAcceptLog() {
+			// check if key exists, put compare in separate function
+			if _, ok := s.AllAcceptedEntries[entry.GetAcceptSeq()]; ok {
+				if entry.GetAcceptNum().GetBallotSequenceNumber() > s.AllAcceptedEntries[entry.GetAcceptSeq()].GetAcceptNum().GetBallotSequenceNumber() || (entry.GetAcceptNum().GetBallotSequenceNumber() == s.AllAcceptedEntries[entry.GetAcceptSeq()].GetAcceptNum().GetBallotSequenceNumber() && entry.GetAcceptNum().GetProcessId() > s.AllAcceptedEntries[entry.GetAcceptSeq()].GetAcceptNum().GetProcessId()) {
+					s.AllAcceptedEntries[entry.GetAcceptSeq()] = entry
+					if entry.GetAcceptSeq() > s.HighAcceptedSequenceNumber {
+						s.HighAcceptedSequenceNumber = entry.GetAcceptSeq()
+					}
+				}
+				continue
+			}
+			s.AllAcceptedEntries[entry.GetAcceptSeq()] = entry
+			if entry.GetAcceptSeq() > s.HighAcceptedSequenceNumber {
+				s.HighAcceptedSequenceNumber = entry.GetAcceptSeq()
+			}
+		}
 	}
 	if len(receivedPromises) >= quorum {
 		log.Printf("[Node: %s] Quorum of promises received.\n", s.NodeId)
@@ -118,7 +142,50 @@ func (s *PaxosServer) startElection() {
 func (s *PaxosServer) BecomeLeader() {
 	s.State = Leader
 	log.Printf("\n[Node: %s] Became Leader with ballot %v\n\n", s.NodeId, s.CurrentBallot)
+	s.fillLogGaps()
 	go s.startHearBeat()
+}
+
+func (s *PaxosServer) fillLogGaps() {
+	for seq := s.LastExecSeq + 1; seq <= s.HighAcceptedSequenceNumber; seq++ {
+		_, hasEntry := s.AllAcceptedEntries[seq]
+		if !hasEntry {
+			noOpRequest := &pb.ClientRequest{
+				Transaction: &pb.Transaction{
+					FromClientId: "A",
+					ToClientId:   "A",
+					Amount:       0,
+				},
+				Timestamp: time.Now().UnixNano(),
+				ClientId:  "A",
+			}
+			go func() {
+				acceptReq := &pb.AcceptRequest{
+					BallotNumber:   s.CurrentBallot,
+					SequenceNumber: seq,
+					Message:        noOpRequest,
+				}
+				quorum := len(s.Peers)/2 + 1
+				acceptedCount := s.BroadcastAcceptAndWaitForVotes(context.Background(), acceptReq)
+				success := acceptedCount >= quorum
+				if success {
+					log.Printf("[Node: %s] Quorum reached for seq %d (%d/%d votes)\n", s.NodeId, seq, acceptedCount, len(s.Peers))
+					commitReq := &pb.CommitRequest{
+						BallotNumber:   s.CurrentBallot,
+						SequenceNumber: seq,
+						Message:        noOpRequest,
+					}
+
+					for _, peerAddr := range s.Peers {
+						go s.sendCommit(context.Background(), peerAddr, commitReq)
+					}
+
+				} else {
+					log.Printf("[Node: %s] Quorum FAILED for seq %d (%d/%d votes)\n", s.NodeId, seq, acceptedCount, len(s.Peers))
+				}
+			}()
+		}
+	}
 }
 
 func (s *PaxosServer) HeartBeat(ctx context.Context, request *pb.HeartBeatRequest) (*pb.HeartBeatResponse, error) {
@@ -167,4 +234,12 @@ func (s *PaxosServer) SendHeartBeat(peer string) {
 		return
 	}
 	//log.Printf("[Node: %s] Sent hearbeat to %s\n", s.NodeId, peer)
+}
+
+func (s *PaxosServer) BecomeFollower() {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
+	s.State = Follower
+	log.Printf("[Node: %s] Became Follower\n", s.NodeId)
+	s.ResetElectionTimer()
 }

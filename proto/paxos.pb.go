@@ -500,7 +500,7 @@ func (x *PrepareRequest) GetBallotNumber() *BallotNum {
 
 type AcceptLogEntry struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	AcceptNum     int64                  `protobuf:"varint,1,opt,name=accept_num,json=acceptNum,proto3" json:"accept_num,omitempty"`
+	AcceptNum     *BallotNum             `protobuf:"bytes,1,opt,name=accept_num,json=acceptNum,proto3" json:"accept_num,omitempty"`
 	AcceptSeq     int64                  `protobuf:"varint,2,opt,name=accept_seq,json=acceptSeq,proto3" json:"accept_seq,omitempty"`
 	AcceptVal     *ClientRequest         `protobuf:"bytes,3,opt,name=accept_val,json=acceptVal,proto3" json:"accept_val,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -537,11 +537,11 @@ func (*AcceptLogEntry) Descriptor() ([]byte, []int) {
 	return file_proto_paxos_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *AcceptLogEntry) GetAcceptNum() int64 {
+func (x *AcceptLogEntry) GetAcceptNum() *BallotNum {
 	if x != nil {
 		return x.AcceptNum
 	}
-	return 0
+	return nil
 }
 
 func (x *AcceptLogEntry) GetAcceptSeq() int64 {
@@ -724,10 +724,11 @@ const file_proto_paxos_proto_rawDesc = "" +
 	"\amessage\x18\x03 \x01(\v2\x0e.ClientRequestR\amessage\"A\n" +
 	"\x0ePrepareRequest\x12/\n" +
 	"\rballot_number\x18\x01 \x01(\v2\n" +
-	".BallotNumR\fballotNumber\"}\n" +
-	"\x0eAcceptLogEntry\x12\x1d\n" +
+	".BallotNumR\fballotNumber\"\x89\x01\n" +
+	"\x0eAcceptLogEntry\x12)\n" +
 	"\n" +
-	"accept_num\x18\x01 \x01(\x03R\tacceptNum\x12\x1d\n" +
+	"accept_num\x18\x01 \x01(\v2\n" +
+	".BallotNumR\tacceptNum\x12\x1d\n" +
 	"\n" +
 	"accept_seq\x18\x02 \x01(\x03R\tacceptSeq\x12-\n" +
 	"\n" +
@@ -784,24 +785,25 @@ var file_proto_paxos_proto_depIdxs = []int32{
 	0,  // 6: CommitRequest.ballot_number:type_name -> BallotNum
 	2,  // 7: CommitRequest.message:type_name -> ClientRequest
 	0,  // 8: PrepareRequest.ballot_number:type_name -> BallotNum
-	2,  // 9: AcceptLogEntry.accept_val:type_name -> ClientRequest
-	0,  // 10: Promise.ballot_number:type_name -> BallotNum
-	8,  // 11: Promise.accept_log:type_name -> AcceptLogEntry
-	2,  // 12: Paxos.Request:input_type -> ClientRequest
-	4,  // 13: Paxos.Accept:input_type -> AcceptRequest
-	6,  // 14: Paxos.Commit:input_type -> CommitRequest
-	7,  // 15: Paxos.Prepare:input_type -> PrepareRequest
-	10, // 16: Paxos.HeartBeat:input_type -> HeartBeatRequest
-	3,  // 17: Paxos.Request:output_type -> ClientReply
-	5,  // 18: Paxos.Accept:output_type -> Accepted
-	12, // 19: Paxos.Commit:output_type -> google.protobuf.Empty
-	9,  // 20: Paxos.Prepare:output_type -> Promise
-	11, // 21: Paxos.HeartBeat:output_type -> HeartBeatResponse
-	17, // [17:22] is the sub-list for method output_type
-	12, // [12:17] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	0,  // 9: AcceptLogEntry.accept_num:type_name -> BallotNum
+	2,  // 10: AcceptLogEntry.accept_val:type_name -> ClientRequest
+	0,  // 11: Promise.ballot_number:type_name -> BallotNum
+	8,  // 12: Promise.accept_log:type_name -> AcceptLogEntry
+	2,  // 13: Paxos.Request:input_type -> ClientRequest
+	4,  // 14: Paxos.Accept:input_type -> AcceptRequest
+	6,  // 15: Paxos.Commit:input_type -> CommitRequest
+	7,  // 16: Paxos.Prepare:input_type -> PrepareRequest
+	10, // 17: Paxos.HeartBeat:input_type -> HeartBeatRequest
+	3,  // 18: Paxos.Request:output_type -> ClientReply
+	5,  // 19: Paxos.Accept:output_type -> Accepted
+	12, // 20: Paxos.Commit:output_type -> google.protobuf.Empty
+	9,  // 21: Paxos.Prepare:output_type -> Promise
+	11, // 22: Paxos.HeartBeat:output_type -> HeartBeatResponse
+	18, // [18:23] is the sub-list for method output_type
+	13, // [13:18] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_proto_paxos_proto_init() }

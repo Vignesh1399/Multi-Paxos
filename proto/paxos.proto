@@ -55,7 +55,7 @@ message PrepareRequest {
 }
 
 message AcceptLogEntry {
-    int64 accept_num = 1;
+    BallotNum accept_num = 1;
     int64 accept_seq = 2;
     ClientRequest accept_val = 3;
 }

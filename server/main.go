@@ -52,16 +52,17 @@ func main() {
 		"localhost:50055",
 	}
 	ps := &core.PaxosServer{
-		RedisClient:            rdb,
-		LastExecSeq:            0,
-		Pending:                make(map[int64]*pb.ClientRequest),
-		State:                  state,
-		AcceptedSequenceNumber: 0,
-		CurrentBallot:          nil,
-		Peers:                  peers,
-		NodeId:                 nodeId,
-		Port:                   int64(*port),
-		LastPrepareReceived:    time.Now(),
+		RedisClient:                rdb,
+		LastExecSeq:                0,
+		Pending:                    make(map[int64]*pb.ClientRequest),
+		State:                      state,
+		HighAcceptedSequenceNumber: 0,
+		CurrentBallot:              nil,
+		Peers:                      peers,
+		NodeId:                     nodeId,
+		Port:                       int64(*port),
+		LastPrepareReceived:        time.Now(),
+		AllAcceptedEntries:         make(map[int64]*pb.AcceptLogEntry),
 	}
 	ps.ResetElectionTimer()
 	pb.RegisterPaxosServer(s, ps)
