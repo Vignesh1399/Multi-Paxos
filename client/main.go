@@ -145,7 +145,6 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 			maxRounds = len(txs)
 		}
 	}
-	index := 0
 	for i := 0; i < maxRounds; i++ {
 		var wg sync.WaitGroup
 		log.Println("Starting round", i+1)
@@ -156,6 +155,7 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 			tx := clientTxs[i]
 			client := clients[clientId]
 			wg.Go(func() {
+				index := 0
 				var success = false
 				timestamp := time.Now().UnixNano()
 				for !success {
@@ -171,11 +171,10 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 					reply, err := client.SubmitTransaction(ctx, paxosClient, tx.toId, tx.amount, timestamp)
 					if err != nil {
 						log.Println("Transaction failed", "transaction number", i+1, "client", client.id, "error", err)
-						index += 1
+						index++
 					} else {
 						log.Println("Transaction reply", reply.GetResult(), "transaction number", i+1, "client", client.id, "success")
 						success = true
-						//current index is the leader, so keep using it
 					}
 					index = index % len(nodes)
 				}
