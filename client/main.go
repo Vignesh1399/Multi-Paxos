@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"math/rand"
 	"os"
 	"paxos/proto"
 	"paxos/utils"
@@ -99,6 +100,8 @@ func preProcess(records [][]string) ([]TransactionSet, error) {
 }
 
 func (c *Client) SubmitTransaction(ctx context.Context, paxosClient proto.PaxosClient, toId string, amount int64, timestamp int64) (*proto.ClientReply, error) {
+	// sleep for randm time to simulate real world delays
+	time.Sleep(time.Duration((rand.Intn(100)+400)*int(amount)) * time.Millisecond)
 	log.Printf("Client '%s' is submitting transaction: %s -> %s, Amount: %d\n", c.id, c.id, toId, amount)
 	request := &proto.ClientRequest{
 		Transaction: &proto.Transaction{
@@ -122,9 +125,21 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 	for _, tx := range transactions.transactions {
 		clientTxsInSet[tx.fromId] = append(clientTxsInSet[tx.fromId], tx)
 	}
-	var wg sync.WaitGroup
-	for clientId, clientTxs := range clientTxsInSet {
-		for i := range clientTxs {
+
+	maxRounds := 0
+	for _, txs := range clientTxsInSet {
+		if len(txs) > maxRounds {
+			maxRounds = len(txs)
+		}
+	}
+
+	for i := 0; i < maxRounds; i++ {
+		var wg sync.WaitGroup
+		log.Println("Starting round", i+1)
+		for clientId, clientTxs := range clientTxsInSet {
+			if i >= len(clientTxs) {
+				continue
+			}
 			tx := clientTxs[i]
 			client := clients[clientId]
 			wg.Go(func() {
@@ -153,8 +168,9 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 				}
 			})
 		}
+		wg.Wait()
+		log.Println("Finished round", i+1)
 	}
-	wg.Wait()
 	log.Println("Finished executing", len(transactions.transactions))
 
 }
