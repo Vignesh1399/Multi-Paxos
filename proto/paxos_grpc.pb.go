@@ -20,12 +20,13 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
-	Paxos_Request_FullMethodName   = "/Paxos/Request"
-	Paxos_Accept_FullMethodName    = "/Paxos/Accept"
-	Paxos_Commit_FullMethodName    = "/Paxos/Commit"
-	Paxos_Prepare_FullMethodName   = "/Paxos/Prepare"
-	Paxos_HeartBeat_FullMethodName = "/Paxos/HeartBeat"
-	Paxos_NewView_FullMethodName   = "/Paxos/NewView"
+	Paxos_Request_FullMethodName        = "/Paxos/Request"
+	Paxos_Accept_FullMethodName         = "/Paxos/Accept"
+	Paxos_Commit_FullMethodName         = "/Paxos/Commit"
+	Paxos_Prepare_FullMethodName        = "/Paxos/Prepare"
+	Paxos_HeartBeat_FullMethodName      = "/Paxos/HeartBeat"
+	Paxos_NewView_FullMethodName        = "/Paxos/NewView"
+	Paxos_KillRessurrect_FullMethodName = "/Paxos/KillRessurrect"
 )
 
 // PaxosClient is the client API for Paxos service.
@@ -38,6 +39,7 @@ type PaxosClient interface {
 	Prepare(ctx context.Context, in *PrepareRequest, opts ...grpc.CallOption) (*Promise, error)
 	HeartBeat(ctx context.Context, in *HeartBeatRequest, opts ...grpc.CallOption) (*HeartBeatResponse, error)
 	NewView(ctx context.Context, in *NewViewRequest, opts ...grpc.CallOption) (*NewViewResponse, error)
+	KillRessurrect(ctx context.Context, in *KillRessurrectRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
 }
 
 type paxosClient struct {
@@ -108,6 +110,16 @@ func (c *paxosClient) NewView(ctx context.Context, in *NewViewRequest, opts ...g
 	return out, nil
 }
 
+func (c *paxosClient) KillRessurrect(ctx context.Context, in *KillRessurrectRequest, opts ...grpc.CallOption) (*emptypb.Empty, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(emptypb.Empty)
+	err := c.cc.Invoke(ctx, Paxos_KillRessurrect_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PaxosServer is the server API for Paxos service.
 // All implementations must embed UnimplementedPaxosServer
 // for forward compatibility.
@@ -118,6 +130,7 @@ type PaxosServer interface {
 	Prepare(context.Context, *PrepareRequest) (*Promise, error)
 	HeartBeat(context.Context, *HeartBeatRequest) (*HeartBeatResponse, error)
 	NewView(context.Context, *NewViewRequest) (*NewViewResponse, error)
+	KillRessurrect(context.Context, *KillRessurrectRequest) (*emptypb.Empty, error)
 	mustEmbedUnimplementedPaxosServer()
 }
 
@@ -145,6 +158,9 @@ func (UnimplementedPaxosServer) HeartBeat(context.Context, *HeartBeatRequest) (*
 }
 func (UnimplementedPaxosServer) NewView(context.Context, *NewViewRequest) (*NewViewResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method NewView not implemented")
+}
+func (UnimplementedPaxosServer) KillRessurrect(context.Context, *KillRessurrectRequest) (*emptypb.Empty, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method KillRessurrect not implemented")
 }
 func (UnimplementedPaxosServer) mustEmbedUnimplementedPaxosServer() {}
 func (UnimplementedPaxosServer) testEmbeddedByValue()               {}
@@ -275,6 +291,24 @@ func _Paxos_NewView_Handler(srv interface{}, ctx context.Context, dec func(inter
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Paxos_KillRessurrect_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(KillRessurrectRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaxosServer).KillRessurrect(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Paxos_KillRessurrect_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaxosServer).KillRessurrect(ctx, req.(*KillRessurrectRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Paxos_ServiceDesc is the grpc.ServiceDesc for Paxos service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -305,6 +339,10 @@ var Paxos_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "NewView",
 			Handler:    _Paxos_NewView_Handler,
+		},
+		{
+			MethodName: "KillRessurrect",
+			Handler:    _Paxos_KillRessurrect_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

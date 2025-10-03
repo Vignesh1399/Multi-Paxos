@@ -786,6 +786,50 @@ func (*HeartBeatResponse) Descriptor() ([]byte, []int) {
 	return file_proto_paxos_proto_rawDescGZIP(), []int{13}
 }
 
+type KillRessurrectRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	IsAlive       bool                   `protobuf:"varint,1,opt,name=is_alive,json=isAlive,proto3" json:"is_alive,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KillRessurrectRequest) Reset() {
+	*x = KillRessurrectRequest{}
+	mi := &file_proto_paxos_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KillRessurrectRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KillRessurrectRequest) ProtoMessage() {}
+
+func (x *KillRessurrectRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KillRessurrectRequest.ProtoReflect.Descriptor instead.
+func (*KillRessurrectRequest) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *KillRessurrectRequest) GetIsAlive() bool {
+	if x != nil {
+		return x.IsAlive
+	}
+	return false
+}
+
 var File_proto_paxos_proto protoreflect.FileDescriptor
 
 const file_proto_paxos_proto_rawDesc = "" +
@@ -851,14 +895,17 @@ const file_proto_paxos_proto_rawDesc = "" +
 	"\faccepted_log\x18\x01 \x03(\v2\t.AcceptedR\vacceptedLog\x12\x17\n" +
 	"\anode_id\x18\x02 \x01(\tR\x06nodeId\"\x12\n" +
 	"\x10HeartBeatRequest\"\x13\n" +
-	"\x11HeartBeatResponse2\x9b\x02\n" +
+	"\x11HeartBeatResponse\"2\n" +
+	"\x15KillRessurrectRequest\x12\x19\n" +
+	"\bis_alive\x18\x01 \x01(\bR\aisAlive2\xdf\x02\n" +
 	"\x05Paxos\x12)\n" +
 	"\aRequest\x12\x0e.ClientRequest\x1a\f.ClientReply\"\x00\x12%\n" +
 	"\x06Accept\x12\x0e.AcceptRequest\x1a\t.Accepted\"\x00\x122\n" +
 	"\x06Commit\x12\x0e.CommitRequest\x1a\x16.google.protobuf.Empty\"\x00\x12&\n" +
 	"\aPrepare\x12\x0f.PrepareRequest\x1a\b.Promise\"\x00\x124\n" +
 	"\tHeartBeat\x12\x11.HeartBeatRequest\x1a\x12.HeartBeatResponse\"\x00\x12.\n" +
-	"\aNewView\x12\x0f.NewViewRequest\x1a\x10.NewViewResponse\"\x00B\tZ\a./protob\x06proto3"
+	"\aNewView\x12\x0f.NewViewRequest\x1a\x10.NewViewResponse\"\x00\x12B\n" +
+	"\x0eKillRessurrect\x12\x16.KillRessurrectRequest\x1a\x16.google.protobuf.Empty\"\x00B\tZ\a./protob\x06proto3"
 
 var (
 	file_proto_paxos_proto_rawDescOnce sync.Once
@@ -872,23 +919,24 @@ func file_proto_paxos_proto_rawDescGZIP() []byte {
 	return file_proto_paxos_proto_rawDescData
 }
 
-var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_proto_paxos_proto_goTypes = []any{
-	(*BallotNum)(nil),         // 0: BallotNum
-	(*Transaction)(nil),       // 1: Transaction
-	(*ClientRequest)(nil),     // 2: ClientRequest
-	(*ClientReply)(nil),       // 3: ClientReply
-	(*AcceptRequest)(nil),     // 4: AcceptRequest
-	(*Accepted)(nil),          // 5: Accepted
-	(*CommitRequest)(nil),     // 6: CommitRequest
-	(*PrepareRequest)(nil),    // 7: PrepareRequest
-	(*AcceptLogEntry)(nil),    // 8: AcceptLogEntry
-	(*Promise)(nil),           // 9: Promise
-	(*NewViewRequest)(nil),    // 10: NewViewRequest
-	(*NewViewResponse)(nil),   // 11: NewViewResponse
-	(*HeartBeatRequest)(nil),  // 12: HeartBeatRequest
-	(*HeartBeatResponse)(nil), // 13: HeartBeatResponse
-	(*emptypb.Empty)(nil),     // 14: google.protobuf.Empty
+	(*BallotNum)(nil),             // 0: BallotNum
+	(*Transaction)(nil),           // 1: Transaction
+	(*ClientRequest)(nil),         // 2: ClientRequest
+	(*ClientReply)(nil),           // 3: ClientReply
+	(*AcceptRequest)(nil),         // 4: AcceptRequest
+	(*Accepted)(nil),              // 5: Accepted
+	(*CommitRequest)(nil),         // 6: CommitRequest
+	(*PrepareRequest)(nil),        // 7: PrepareRequest
+	(*AcceptLogEntry)(nil),        // 8: AcceptLogEntry
+	(*Promise)(nil),               // 9: Promise
+	(*NewViewRequest)(nil),        // 10: NewViewRequest
+	(*NewViewResponse)(nil),       // 11: NewViewResponse
+	(*HeartBeatRequest)(nil),      // 12: HeartBeatRequest
+	(*HeartBeatResponse)(nil),     // 13: HeartBeatResponse
+	(*KillRessurrectRequest)(nil), // 14: KillRessurrectRequest
+	(*emptypb.Empty)(nil),         // 15: google.protobuf.Empty
 }
 var file_proto_paxos_proto_depIdxs = []int32{
 	1,  // 0: ClientRequest.transaction:type_name -> Transaction
@@ -913,14 +961,16 @@ var file_proto_paxos_proto_depIdxs = []int32{
 	7,  // 19: Paxos.Prepare:input_type -> PrepareRequest
 	12, // 20: Paxos.HeartBeat:input_type -> HeartBeatRequest
 	10, // 21: Paxos.NewView:input_type -> NewViewRequest
-	3,  // 22: Paxos.Request:output_type -> ClientReply
-	5,  // 23: Paxos.Accept:output_type -> Accepted
-	14, // 24: Paxos.Commit:output_type -> google.protobuf.Empty
-	9,  // 25: Paxos.Prepare:output_type -> Promise
-	13, // 26: Paxos.HeartBeat:output_type -> HeartBeatResponse
-	11, // 27: Paxos.NewView:output_type -> NewViewResponse
-	22, // [22:28] is the sub-list for method output_type
-	16, // [16:22] is the sub-list for method input_type
+	14, // 22: Paxos.KillRessurrect:input_type -> KillRessurrectRequest
+	3,  // 23: Paxos.Request:output_type -> ClientReply
+	5,  // 24: Paxos.Accept:output_type -> Accepted
+	15, // 25: Paxos.Commit:output_type -> google.protobuf.Empty
+	9,  // 26: Paxos.Prepare:output_type -> Promise
+	13, // 27: Paxos.HeartBeat:output_type -> HeartBeatResponse
+	11, // 28: Paxos.NewView:output_type -> NewViewResponse
+	15, // 29: Paxos.KillRessurrect:output_type -> google.protobuf.Empty
+	23, // [23:30] is the sub-list for method output_type
+	16, // [16:23] is the sub-list for method input_type
 	16, // [16:16] is the sub-list for extension type_name
 	16, // [16:16] is the sub-list for extension extendee
 	0,  // [0:16] is the sub-list for field type_name
@@ -937,7 +987,7 @@ func file_proto_paxos_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_paxos_proto_rawDesc), len(file_proto_paxos_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   14,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

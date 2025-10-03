@@ -133,6 +133,7 @@ func (s *PaxosServer) startElection() {
 }
 
 func (s *PaxosServer) BecomeLeader() {
+	// just send new view don't wait for accpet log to be written
 	s.ProposeNewView()
 	s.State = Leader
 	log.Printf("\n[Node: %s] Became Leader with ballot %v\n\n", s.NodeId, s.CurrentBallot)
