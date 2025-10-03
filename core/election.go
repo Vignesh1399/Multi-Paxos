@@ -133,9 +133,9 @@ func (s *PaxosServer) startElection() {
 }
 
 func (s *PaxosServer) BecomeLeader() {
+	s.ProposeNewView()
 	s.State = Leader
 	log.Printf("\n[Node: %s] Became Leader with ballot %v\n\n", s.NodeId, s.CurrentBallot)
-	s.ProposeNewView()
 	go s.startHearBeat()
 }
 
