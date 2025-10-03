@@ -11,7 +11,8 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 
 	if s.State != Leader {
 		return &pb.ClientReply{
-			Result: false,
+			Result:       false,
+			BallotNumber: s.CurrentBallot,
 		}, fmt.Errorf("%s node is not the leader", s.NodeId)
 	}
 	s.HighAcceptedSequenceNumber++
