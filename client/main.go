@@ -7,7 +7,6 @@ import (
 	"flag"
 	"fmt"
 	"log"
-	"math/rand"
 	"os"
 	"paxos/proto"
 	"paxos/utils"
@@ -116,8 +115,6 @@ func preProcess(records [][]string) ([]TransactionSet, error) {
 }
 
 func (c *Client) SubmitTransaction(ctx context.Context, paxosClient proto.PaxosClient, toId string, amount int64, timestamp int64) (*proto.ClientReply, error) {
-	// sleep for randm time to simulate real world delays
-	time.Sleep(time.Duration((rand.Intn(500))) * time.Millisecond)
 	log.Printf("Client '%s' is submitting transaction: %s -> %s, Amount: %d\n", c.id, c.id, toId, amount)
 	request := &proto.ClientRequest{
 		Transaction: &proto.Transaction{
