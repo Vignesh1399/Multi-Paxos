@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-var tp = time.Duration(rand.Intn(100)+100) * time.Millisecond
+var tp = time.Duration(rand.Intn(100)+300) * time.Millisecond
 
 func (s *PaxosServer) ResetElectionTimer() {
 	if s.ElectionTimer != nil {
@@ -153,7 +153,7 @@ func (s *PaxosServer) HeartBeat(ctx context.Context, request *pb.HeartBeatReques
 }
 
 func (s *PaxosServer) startHearBeat() {
-	ticker := time.NewTicker(150 * time.Millisecond)
+	ticker := time.NewTicker(50 * time.Millisecond)
 	defer ticker.Stop()
 
 	for {
