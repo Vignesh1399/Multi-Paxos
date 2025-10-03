@@ -78,7 +78,6 @@ func (s *PaxosServer) ProposeNewView() {
 			continue
 		}
 		wg.Go(func() {
-			//defer wg.Done()
 			resp, err := s.sendNewViewRPC(peerAddr, newViewReq)
 			if err != nil {
 				return
