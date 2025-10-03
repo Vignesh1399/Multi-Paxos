@@ -14,7 +14,7 @@ import (
 func (s *PaxosServer) ProposeNewView() {
 	log.Printf("[Node: %s] Becoming leader. Building and proposing a new view to synchronize logs.", s.NodeId)
 	var newViewLog []*pb.AcceptLogEntry
-	for seq := s.LastExecSeq + 1; seq <= s.HighAcceptedSequenceNumber; seq++ {
+	for seq := int64(1); seq <= s.HighAcceptedSequenceNumber; seq++ {
 		var messageToPropose *pb.ClientRequest
 		entry, hasEntry := s.AllAcceptedEntries[seq]
 		if hasEntry {
