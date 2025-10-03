@@ -101,7 +101,7 @@ func preProcess(records [][]string) ([]TransactionSet, error) {
 
 func (c *Client) SubmitTransaction(ctx context.Context, paxosClient proto.PaxosClient, toId string, amount int64, timestamp int64) (*proto.ClientReply, error) {
 	// sleep for randm time to simulate real world delays
-	time.Sleep(time.Duration((rand.Intn(100)+400)*int(amount)) * time.Millisecond)
+	time.Sleep(time.Duration((rand.Intn(500))) * time.Millisecond)
 	log.Printf("Client '%s' is submitting transaction: %s -> %s, Amount: %d\n", c.id, c.id, toId, amount)
 	request := &proto.ClientRequest{
 		Transaction: &proto.Transaction{
@@ -171,7 +171,7 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 		wg.Wait()
 		log.Println("Finished round", i+1)
 	}
-	log.Println("Finished executing", len(transactions.transactions))
+	log.Println("Finished executing", len(transactions.transactions), "transactions in set", transactions.id)
 
 }
 
@@ -184,7 +184,7 @@ func main() {
 		clientId := string('A' + i)
 		clients[clientId] = &Client{
 			id:      clientId,
-			timeout: 2 * time.Second,
+			timeout: 3 * time.Second,
 		}
 	}
 	file, err := os.Open(*csvPath)
