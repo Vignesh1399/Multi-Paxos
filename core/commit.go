@@ -76,6 +76,25 @@ func (s *PaxosServer) executeTransaction(ctx context.Context, seq int64, msg *pb
 	if err != redis.Nil {
 		return fmt.Errorf("failed to check idempotency key for seq %d: %v", seq, err)
 	}
+
+	fromClient := msg.GetTransaction().GetFromClientId()
+	balanceStr, err := s.RedisClient.Get(ctx, fromClient).Result()
+	if err != nil && err != redis.Nil {
+		return fmt.Errorf("failed to get balance for client %s: %v", fromClient, err)
+	}
+
+	var currentBalance int64
+	if err == redis.Nil { // If the key does not exist
+		currentBalance = 10
+	} else { // if key exists, parse it
+		currentBalance, _ = strconv.ParseInt(balanceStr, 10, 64)
+	}
+
+	if currentBalance < msg.GetTransaction().GetAmount() {
+		log.Printf("[Node %s] Transaction FAILED: Insufficient funds for %s (has %d, needs %d)", s.NodeId, fromClient, currentBalance, msg.GetTransaction().GetAmount())
+		s.RedisClient.Set(ctx, idempotencyKey, "failed", 0)
+		return fmt.Errorf("insufficient funds for client %s", fromClient)
+	}
 	pipe := s.RedisClient.TxPipeline()
 	pipe.SetNX(ctx, msg.GetTransaction().GetFromClientId(), 10, 0)
 	pipe.SetNX(ctx, msg.GetTransaction().GetToClientId(), 10, 0)
