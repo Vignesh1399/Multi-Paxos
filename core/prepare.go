@@ -13,6 +13,9 @@ import (
 func (s *PaxosServer) Prepare(ctx context.Context, request *pb.PrepareRequest) (*pb.Promise, error) {
 	s.Mu.Lock()
 	defer s.Mu.Unlock()
+	if IsDead(s.State) {
+		return &pb.Promise{}, fmt.Errorf("node %s is dead, cannot process request", s.NodeId)
+	}
 
 	s.LastPrepareReceived = time.Now()
 

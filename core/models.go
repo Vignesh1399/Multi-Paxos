@@ -15,6 +15,7 @@ const (
 	Follower ServerState = iota
 	Candidate
 	Leader
+	Dead
 )
 
 func (s ServerState) String() string {
@@ -25,9 +26,15 @@ func (s ServerState) String() string {
 		return "Candidate"
 	case Leader:
 		return "Leader"
+	case Dead:
+		return "Dead"
 	default:
 		return "Unknown"
 	}
+}
+
+func IsDead(state ServerState) bool {
+	return state == Dead
 }
 
 type PaxosServer struct {

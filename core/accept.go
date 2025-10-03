@@ -13,6 +13,9 @@ import (
 )
 
 func (s *PaxosServer) Accept(ctx context.Context, request *pb.AcceptRequest) (*pb.Accepted, error) {
+	if IsDead(s.State) {
+		return &pb.Accepted{}, fmt.Errorf("node %s is dead, cannot process request", s.NodeId)
+	}
 	s.ResetElectionTimer()
 	s.Mu.Lock()
 	defer s.Mu.Unlock()

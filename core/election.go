@@ -3,6 +3,7 @@ package core
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log"
 	"math/rand"
 	pb "paxos/proto"
@@ -143,6 +144,9 @@ func (s *PaxosServer) BecomeLeader() {
 func (s *PaxosServer) HeartBeat(ctx context.Context, request *pb.HeartBeatRequest) (*pb.HeartBeatResponse, error) {
 	//log.Printf("[Node %s] HearBeat received from leader\n", s.NodeId)
 	//s.ElectionTimer.Stop()
+	if IsDead(s.State) {
+		return &pb.HeartBeatResponse{}, fmt.Errorf("node %s is dead, cannot process request", s.NodeId)
+	}
 	s.ResetElectionTimer()
 	s.LastPrepareReceived = time.Now()
 	return &pb.HeartBeatResponse{}, nil

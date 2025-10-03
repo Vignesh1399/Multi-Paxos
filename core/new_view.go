@@ -137,6 +137,9 @@ func (s *PaxosServer) sendNewViewRPC(peer string, req *pb.NewViewRequest) (*pb.N
 func (s *PaxosServer) NewView(ctx context.Context, request *pb.NewViewRequest) (*pb.NewViewResponse, error) {
 	s.Mu.Lock()
 	defer s.Mu.Unlock()
+	if IsDead(s.State) {
+		return &pb.NewViewResponse{}, fmt.Errorf("node %s is dead, cannot process commit", s.NodeId)
+	}
 
 	log.Printf("[Node: %s] Received NewView from leader with ballot %v", s.NodeId, request.GetBallotNumber())
 	if !utils.IsBallotGreaterThanEqual(request.GetBallotNumber(), s.CurrentBallot) {
