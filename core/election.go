@@ -18,7 +18,6 @@ func (s *PaxosServer) ResetElectionTimer() {
 		s.ElectionTimer.Stop()
 	}
 	s.ElectionTimer = time.AfterFunc(tp, func() {
-		//s.State = Candidate
 		s.handleElectionTimeout()
 	})
 }
