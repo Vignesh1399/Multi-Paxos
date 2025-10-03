@@ -788,7 +788,7 @@ func (*HeartBeatResponse) Descriptor() ([]byte, []int) {
 
 type KillRessurrectRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
-	IsAlive       bool                   `protobuf:"varint,1,opt,name=is_alive,json=isAlive,proto3" json:"is_alive,omitempty"`
+	Alive         bool                   `protobuf:"varint,1,opt,name=alive,proto3" json:"alive,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -823,9 +823,9 @@ func (*KillRessurrectRequest) Descriptor() ([]byte, []int) {
 	return file_proto_paxos_proto_rawDescGZIP(), []int{14}
 }
 
-func (x *KillRessurrectRequest) GetIsAlive() bool {
+func (x *KillRessurrectRequest) GetAlive() bool {
 	if x != nil {
-		return x.IsAlive
+		return x.Alive
 	}
 	return false
 }
@@ -895,9 +895,9 @@ const file_proto_paxos_proto_rawDesc = "" +
 	"\faccepted_log\x18\x01 \x03(\v2\t.AcceptedR\vacceptedLog\x12\x17\n" +
 	"\anode_id\x18\x02 \x01(\tR\x06nodeId\"\x12\n" +
 	"\x10HeartBeatRequest\"\x13\n" +
-	"\x11HeartBeatResponse\"2\n" +
-	"\x15KillRessurrectRequest\x12\x19\n" +
-	"\bis_alive\x18\x01 \x01(\bR\aisAlive2\xdf\x02\n" +
+	"\x11HeartBeatResponse\"-\n" +
+	"\x15KillRessurrectRequest\x12\x14\n" +
+	"\x05alive\x18\x01 \x01(\bR\x05alive2\xdf\x02\n" +
 	"\x05Paxos\x12)\n" +
 	"\aRequest\x12\x0e.ClientRequest\x1a\f.ClientReply\"\x00\x12%\n" +
 	"\x06Accept\x12\x0e.AcceptRequest\x1a\t.Accepted\"\x00\x122\n" +

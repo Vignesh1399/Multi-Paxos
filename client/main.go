@@ -32,6 +32,7 @@ type TransactionInfo struct {
 type TransactionSet struct {
 	id           string
 	transactions []TransactionInfo
+	nodes        map[int]bool
 }
 
 func readCSV(file *os.File) ([][]string, error) {
@@ -63,6 +64,19 @@ func parseTransactionString(txString string) (TransactionInfo, error) {
 	return transactions, nil
 }
 
+func parseNodesString(nodesString string) map[int]bool {
+	nodes := make(map[int]bool)
+	for i := 1; i < 6; i++ {
+		nodename := fmt.Sprintf("n%d", i)
+		if strings.Contains(nodesString, nodename) {
+			nodes[i] = true
+		} else {
+			nodes[i] = false
+		}
+	}
+	return nodes
+}
+
 func preProcess(records [][]string) ([]TransactionSet, error) {
 	transactionSets := []TransactionSet{}
 	currentSet := "0"
@@ -79,10 +93,12 @@ func preProcess(records [][]string) ([]TransactionSet, error) {
 
 		setIdstring := strings.TrimSpace(record[0])
 		txString := strings.TrimSpace(record[1])
+		nodesString := strings.TrimSpace(record[2])
 
 		if setIdstring != currentSet && setIdstring != "" {
 			transactionSets = append(transactionSets, TransactionSet{})
 			transactionSets[len(transactionSets)-1].id = setIdstring
+			transactionSets[len(transactionSets)-1].nodes = parseNodesString(nodesString)
 			currentSet = setIdstring
 		}
 
@@ -175,6 +191,28 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 
 }
 
+func configureNodes(nodes map[int]bool) {
+	for i := 1; i < 6; i++ {
+		conn, err := utils.Connect(fmt.Sprintf("localhost:5005%d", i))
+		if err != nil {
+			log.Println("Could not connect to node", i, "error", err)
+			continue
+		}
+		defer conn.Close()
+		paxosClient := proto.NewPaxosClient(conn)
+		ctx := context.Background()
+		if nodes[i] {
+			paxosClient.KillRessurrect(ctx, &proto.KillRessurrectRequest{
+				Alive: true,
+			})
+		} else {
+			paxosClient.KillRessurrect(ctx, &proto.KillRessurrectRequest{
+				Alive: false,
+			})
+		}
+	}
+}
+
 func main() {
 	csvPath := flag.String("csv", "transactions.csv", "Path to the CSV file containing transactions")
 	flag.Parse()
@@ -215,6 +253,7 @@ func main() {
 		input := scanner.Text()
 		clientTxsInSet := make(map[string][]TransactionInfo)
 		if strings.ToLower(input) == "y" {
+			configureNodes(transactions.nodes)
 			fireTransactionsInParallel(transactions, clients, clientTxsInSet)
 		} else {
 			log.Println("Exiting...")

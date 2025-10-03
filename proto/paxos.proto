@@ -81,7 +81,7 @@ message HeartBeatRequest {}
 message HeartBeatResponse {}
 
 message KillRessurrectRequest {
-  bool is_alive = 1;
+  bool alive = 1;
 }
 
 

@@ -11,10 +11,12 @@ import (
 func (s *PaxosServer) KillRessurrect(ctx context.Context, request *pb.KillRessurrectRequest) (*emptypb.Empty, error) {
 	s.Mu.Lock()
 	defer s.Mu.Unlock()
-	if request.GetIsAlive() {
+	if request.GetAlive() && s.State == Dead {
 		log.Printf("[Node: %s] Ressurecting node\n", s.NodeId)
 		s.State = Follower
 		s.ResetElectionTimer()
+	} else if request.GetAlive() && s.State != Dead {
+		log.Printf("[Node: %s] Node is already alive\n", s.NodeId)
 	} else {
 		log.Printf("[Node: %s] Killing node\n", s.NodeId)
 		s.State = Dead
