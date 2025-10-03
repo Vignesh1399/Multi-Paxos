@@ -12,7 +12,7 @@ import (
 	"time"
 )
 
-var tp = time.Duration(rand.Intn(100)+500) * time.Millisecond
+var tp = time.Duration(rand.Intn(100)+100) * time.Millisecond
 
 func (s *PaxosServer) ResetElectionTimer() {
 	if s.ElectionTimer != nil {
