@@ -202,10 +202,12 @@ func configureNodes(nodes map[int]bool) {
 		paxosClient := proto.NewPaxosClient(conn)
 		ctx := context.Background()
 		if nodes[i] {
+			log.Printf("Resurrecting node n%d\n", i)
 			paxosClient.KillRessurrect(ctx, &proto.KillRessurrectRequest{
 				Alive: true,
 			})
 		} else {
+			log.Printf("Killing node n%d\n", i)
 			paxosClient.KillRessurrect(ctx, &proto.KillRessurrectRequest{
 				Alive: false,
 			})
