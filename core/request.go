@@ -41,7 +41,8 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 		log.Printf("[Node: %s] Quorum FAILED for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers))
 		s.BecomeFollower()
 		return &pb.ClientReply{
-			Result: false,
+			BallotNumber: s.CurrentBallot,
+			Result:       false,
 		}, fmt.Errorf("%s Accept Quorum failed for Node", s.NodeId)
 	}
 	return &pb.ClientReply{

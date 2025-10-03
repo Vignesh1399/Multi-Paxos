@@ -175,13 +175,12 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 					reply, err := client.SubmitTransaction(ctx, paxosClient, tx.toId, tx.amount, timestamp)
 					if err != nil {
 						log.Println("Transaction failed", "transaction number", i+1, "client", client.id, "error", err)
-						index += 1
 					} else {
 						log.Println("Transaction reply", reply.GetResult(), "transaction number", i+1, "client", client.id, "success")
 						success = true
-						index = int(reply.GetBallotNumber().ProcessId) % 10
 					}
-					//index += 1
+					//redirect to the leader
+					index = int(reply.GetBallotNumber().ProcessId) % 10
 					index = index % len(nodes)
 				}
 			})
