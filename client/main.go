@@ -145,11 +145,10 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 			maxRounds = len(txs)
 		}
 	}
-
+	index := 0
 	for i := 0; i < maxRounds; i++ {
 		var wg sync.WaitGroup
 		log.Println("Starting round", i+1)
-		index := 0
 		for clientId, clientTxs := range clientTxsInSet {
 			if i >= len(clientTxs) {
 				continue
