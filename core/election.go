@@ -13,11 +13,6 @@ import (
 
 var tp = time.Duration(rand.Intn(100)+500) * time.Millisecond
 
-// func RandomElectionTimeout() time.Duration {
-// 	rand.New(rand.NewSource(time.Now().UnixNano()))
-// 	return time.Duration(rand.Intn(300)+500) * time.Millisecond
-// }
-
 func (s *PaxosServer) ResetElectionTimer() {
 	if s.ElectionTimer != nil {
 		s.ElectionTimer.Stop()
