@@ -27,6 +27,10 @@ const (
 	Paxos_HeartBeat_FullMethodName      = "/Paxos/HeartBeat"
 	Paxos_NewView_FullMethodName        = "/Paxos/NewView"
 	Paxos_KillRessurrect_FullMethodName = "/Paxos/KillRessurrect"
+	Paxos_PrintDB_FullMethodName        = "/Paxos/PrintDB"
+	Paxos_PrintLog_FullMethodName       = "/Paxos/PrintLog"
+	Paxos_PrintStatus_FullMethodName    = "/Paxos/PrintStatus"
+	Paxos_PrintView_FullMethodName      = "/Paxos/PrintView"
 )
 
 // PaxosClient is the client API for Paxos service.
@@ -40,6 +44,10 @@ type PaxosClient interface {
 	HeartBeat(ctx context.Context, in *HeartBeatRequest, opts ...grpc.CallOption) (*HeartBeatResponse, error)
 	NewView(ctx context.Context, in *NewViewRequest, opts ...grpc.CallOption) (*NewViewResponse, error)
 	KillRessurrect(ctx context.Context, in *KillRessurrectRequest, opts ...grpc.CallOption) (*emptypb.Empty, error)
+	PrintDB(ctx context.Context, in *PrintDBRequest, opts ...grpc.CallOption) (*PrintDBResponse, error)
+	PrintLog(ctx context.Context, in *PrintLogRequest, opts ...grpc.CallOption) (*PrintLogResponse, error)
+	PrintStatus(ctx context.Context, in *PrintStatusRequest, opts ...grpc.CallOption) (*PrintStatusResponse, error)
+	PrintView(ctx context.Context, in *PrintLogRequest, opts ...grpc.CallOption) (*PrintLogResponse, error)
 }
 
 type paxosClient struct {
@@ -120,6 +128,46 @@ func (c *paxosClient) KillRessurrect(ctx context.Context, in *KillRessurrectRequ
 	return out, nil
 }
 
+func (c *paxosClient) PrintDB(ctx context.Context, in *PrintDBRequest, opts ...grpc.CallOption) (*PrintDBResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PrintDBResponse)
+	err := c.cc.Invoke(ctx, Paxos_PrintDB_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *paxosClient) PrintLog(ctx context.Context, in *PrintLogRequest, opts ...grpc.CallOption) (*PrintLogResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PrintLogResponse)
+	err := c.cc.Invoke(ctx, Paxos_PrintLog_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *paxosClient) PrintStatus(ctx context.Context, in *PrintStatusRequest, opts ...grpc.CallOption) (*PrintStatusResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PrintStatusResponse)
+	err := c.cc.Invoke(ctx, Paxos_PrintStatus_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+func (c *paxosClient) PrintView(ctx context.Context, in *PrintLogRequest, opts ...grpc.CallOption) (*PrintLogResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(PrintLogResponse)
+	err := c.cc.Invoke(ctx, Paxos_PrintView_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PaxosServer is the server API for Paxos service.
 // All implementations must embed UnimplementedPaxosServer
 // for forward compatibility.
@@ -131,6 +179,10 @@ type PaxosServer interface {
 	HeartBeat(context.Context, *HeartBeatRequest) (*HeartBeatResponse, error)
 	NewView(context.Context, *NewViewRequest) (*NewViewResponse, error)
 	KillRessurrect(context.Context, *KillRessurrectRequest) (*emptypb.Empty, error)
+	PrintDB(context.Context, *PrintDBRequest) (*PrintDBResponse, error)
+	PrintLog(context.Context, *PrintLogRequest) (*PrintLogResponse, error)
+	PrintStatus(context.Context, *PrintStatusRequest) (*PrintStatusResponse, error)
+	PrintView(context.Context, *PrintLogRequest) (*PrintLogResponse, error)
 	mustEmbedUnimplementedPaxosServer()
 }
 
@@ -161,6 +213,18 @@ func (UnimplementedPaxosServer) NewView(context.Context, *NewViewRequest) (*NewV
 }
 func (UnimplementedPaxosServer) KillRessurrect(context.Context, *KillRessurrectRequest) (*emptypb.Empty, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method KillRessurrect not implemented")
+}
+func (UnimplementedPaxosServer) PrintDB(context.Context, *PrintDBRequest) (*PrintDBResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PrintDB not implemented")
+}
+func (UnimplementedPaxosServer) PrintLog(context.Context, *PrintLogRequest) (*PrintLogResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PrintLog not implemented")
+}
+func (UnimplementedPaxosServer) PrintStatus(context.Context, *PrintStatusRequest) (*PrintStatusResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PrintStatus not implemented")
+}
+func (UnimplementedPaxosServer) PrintView(context.Context, *PrintLogRequest) (*PrintLogResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method PrintView not implemented")
 }
 func (UnimplementedPaxosServer) mustEmbedUnimplementedPaxosServer() {}
 func (UnimplementedPaxosServer) testEmbeddedByValue()               {}
@@ -309,6 +373,78 @@ func _Paxos_KillRessurrect_Handler(srv interface{}, ctx context.Context, dec fun
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Paxos_PrintDB_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PrintDBRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaxosServer).PrintDB(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Paxos_PrintDB_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaxosServer).PrintDB(ctx, req.(*PrintDBRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Paxos_PrintLog_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PrintLogRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaxosServer).PrintLog(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Paxos_PrintLog_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaxosServer).PrintLog(ctx, req.(*PrintLogRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Paxos_PrintStatus_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PrintStatusRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaxosServer).PrintStatus(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Paxos_PrintStatus_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaxosServer).PrintStatus(ctx, req.(*PrintStatusRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
+func _Paxos_PrintView_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(PrintLogRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaxosServer).PrintView(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Paxos_PrintView_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaxosServer).PrintView(ctx, req.(*PrintLogRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Paxos_ServiceDesc is the grpc.ServiceDesc for Paxos service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -343,6 +479,22 @@ var Paxos_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "KillRessurrect",
 			Handler:    _Paxos_KillRessurrect_Handler,
+		},
+		{
+			MethodName: "PrintDB",
+			Handler:    _Paxos_PrintDB_Handler,
+		},
+		{
+			MethodName: "PrintLog",
+			Handler:    _Paxos_PrintLog_Handler,
+		},
+		{
+			MethodName: "PrintStatus",
+			Handler:    _Paxos_PrintStatus_Handler,
+		},
+		{
+			MethodName: "PrintView",
+			Handler:    _Paxos_PrintView_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

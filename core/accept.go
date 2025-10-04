@@ -19,6 +19,8 @@ func (s *PaxosServer) Accept(ctx context.Context, request *pb.AcceptRequest) (*p
 	s.ResetElectionTimer()
 	s.Mu.Lock()
 	defer s.Mu.Unlock()
+	requestStr := fmt.Sprintf("%+v", request)
+	s.Log = append(s.Log, requestStr)
 	promisedBallotKey := "ballot:promised"
 	promisedBallotJSON, err := s.RedisClient.Get(ctx, promisedBallotKey).Result()
 

@@ -141,6 +141,13 @@ func (s *PaxosServer) NewView(ctx context.Context, request *pb.NewViewRequest) (
 		return &pb.NewViewResponse{}, fmt.Errorf("node %s is dead, cannot process commit", s.NodeId)
 	}
 
+	// add to log
+	requestStr := fmt.Sprintf("%+v", request)
+	s.Log = append(s.Log, requestStr)
+
+	// add to New View log
+	s.NewViewLog = append(s.NewViewLog, requestStr)
+
 	log.Printf("[Node: %s] Received NewView from leader with ballot %v", s.NodeId, request.GetBallotNumber())
 	if !utils.IsBallotGreaterThanEqual(request.GetBallotNumber(), s.CurrentBallot) {
 		msg := fmt.Sprintf("Rejected NEW-VIEW: ballot %v is older than our current ballot %v", request.GetBallotNumber(), s.CurrentBallot)

@@ -22,6 +22,10 @@ func (s *PaxosServer) Commit(ctx context.Context, request *pb.CommitRequest) (*e
 	s.Mu.Lock()
 	defer s.Mu.Unlock()
 
+	// add to log
+	requestStr := fmt.Sprintf("%+v", request)
+	s.Log = append(s.Log, requestStr)
+
 	if s.LastExecSeq == 0 {
 		redisCtx, cancel := context.WithTimeout(context.Background(), time.Second)
 		lastSeqStr, err := s.RedisClient.Get(redisCtx, "last_seq").Result()
@@ -47,6 +51,7 @@ func (s *PaxosServer) Commit(ctx context.Context, request *pb.CommitRequest) (*e
 	log.Println("Received commit for sequence number", seq)
 	log.Println("Storing in buffer")
 	s.Pending[seq] = msg
+	s.RequestState[seq] = Committed
 
 	for {
 		nextSeq := s.LastExecSeq + 1
@@ -62,6 +67,7 @@ func (s *PaxosServer) Commit(ctx context.Context, request *pb.CommitRequest) (*e
 		delete(s.Pending, nextSeq)
 		s.LastExecSeq = nextSeq
 		log.Printf("[Node: %s] Successfully executed and persisted sequence %d.", s.NodeId, nextSeq)
+		s.RequestState[nextSeq] = Executed
 	}
 	return &emptypb.Empty{}, nil
 }

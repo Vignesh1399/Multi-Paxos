@@ -15,6 +15,11 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 			BallotNumber: s.CurrentBallot,
 		}, fmt.Errorf("%s node is not the leader", s.NodeId)
 	}
+	s.Mu.Lock()
+	requestStr := fmt.Sprintf("%+v", request)
+	s.Log = append(s.Log, requestStr)
+	s.Mu.Unlock()
+
 	s.HighAcceptedSequenceNumber++
 	currentSequence := s.HighAcceptedSequenceNumber
 	log.Printf("%s Leader received request, assigning seq %d\n", s.NodeId, currentSequence)
@@ -28,6 +33,7 @@ func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*
 	success := acceptedCount >= quorum
 	if success {
 		log.Printf("[Node: %s] Quorum reached for seq %d (%d/%d votes)\n", s.NodeId, currentSequence, acceptedCount, len(s.Peers))
+		s.RequestState[currentSequence] = Accepted
 		commitReq := &pb.CommitRequest{
 			BallotNumber:   s.CurrentBallot,
 			SequenceNumber: currentSequence,

@@ -830,6 +830,254 @@ func (x *KillRessurrectRequest) GetAlive() bool {
 	return false
 }
 
+type PrintDBRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrintDBRequest) Reset() {
+	*x = PrintDBRequest{}
+	mi := &file_proto_paxos_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrintDBRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrintDBRequest) ProtoMessage() {}
+
+func (x *PrintDBRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrintDBRequest.ProtoReflect.Descriptor instead.
+func (*PrintDBRequest) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{15}
+}
+
+type PrintDBResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	DbState       string                 `protobuf:"bytes,1,opt,name=db_state,json=dbState,proto3" json:"db_state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrintDBResponse) Reset() {
+	*x = PrintDBResponse{}
+	mi := &file_proto_paxos_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrintDBResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrintDBResponse) ProtoMessage() {}
+
+func (x *PrintDBResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrintDBResponse.ProtoReflect.Descriptor instead.
+func (*PrintDBResponse) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *PrintDBResponse) GetDbState() string {
+	if x != nil {
+		return x.DbState
+	}
+	return ""
+}
+
+type PrintLogRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrintLogRequest) Reset() {
+	*x = PrintLogRequest{}
+	mi := &file_proto_paxos_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrintLogRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrintLogRequest) ProtoMessage() {}
+
+func (x *PrintLogRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrintLogRequest.ProtoReflect.Descriptor instead.
+func (*PrintLogRequest) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{17}
+}
+
+type PrintLogResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Log           string                 `protobuf:"bytes,1,opt,name=log,proto3" json:"log,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrintLogResponse) Reset() {
+	*x = PrintLogResponse{}
+	mi := &file_proto_paxos_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrintLogResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrintLogResponse) ProtoMessage() {}
+
+func (x *PrintLogResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrintLogResponse.ProtoReflect.Descriptor instead.
+func (*PrintLogResponse) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *PrintLogResponse) GetLog() string {
+	if x != nil {
+		return x.Log
+	}
+	return ""
+}
+
+type PrintStatusRequest struct {
+	state          protoimpl.MessageState `protogen:"open.v1"`
+	SequenceNumber int64                  `protobuf:"varint,1,opt,name=sequence_number,json=sequenceNumber,proto3" json:"sequence_number,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *PrintStatusRequest) Reset() {
+	*x = PrintStatusRequest{}
+	mi := &file_proto_paxos_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrintStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrintStatusRequest) ProtoMessage() {}
+
+func (x *PrintStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrintStatusRequest.ProtoReflect.Descriptor instead.
+func (*PrintStatusRequest) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *PrintStatusRequest) GetSequenceNumber() int64 {
+	if x != nil {
+		return x.SequenceNumber
+	}
+	return 0
+}
+
+type PrintStatusResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Status        string                 `protobuf:"bytes,1,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrintStatusResponse) Reset() {
+	*x = PrintStatusResponse{}
+	mi := &file_proto_paxos_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrintStatusResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrintStatusResponse) ProtoMessage() {}
+
+func (x *PrintStatusResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrintStatusResponse.ProtoReflect.Descriptor instead.
+func (*PrintStatusResponse) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *PrintStatusResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
 var File_proto_paxos_proto protoreflect.FileDescriptor
 
 const file_proto_paxos_proto_rawDesc = "" +
@@ -897,7 +1145,17 @@ const file_proto_paxos_proto_rawDesc = "" +
 	"\x10HeartBeatRequest\"\x13\n" +
 	"\x11HeartBeatResponse\"-\n" +
 	"\x15KillRessurrectRequest\x12\x14\n" +
-	"\x05alive\x18\x01 \x01(\bR\x05alive2\xdf\x02\n" +
+	"\x05alive\x18\x01 \x01(\bR\x05alive\"\x10\n" +
+	"\x0ePrintDBRequest\",\n" +
+	"\x0fPrintDBResponse\x12\x19\n" +
+	"\bdb_state\x18\x01 \x01(\tR\adbState\"\x11\n" +
+	"\x0fPrintLogRequest\"$\n" +
+	"\x10PrintLogResponse\x12\x10\n" +
+	"\x03log\x18\x01 \x01(\tR\x03log\"=\n" +
+	"\x12PrintStatusRequest\x12'\n" +
+	"\x0fsequence_number\x18\x01 \x01(\x03R\x0esequenceNumber\"-\n" +
+	"\x13PrintStatusResponse\x12\x16\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status2\xb2\x04\n" +
 	"\x05Paxos\x12)\n" +
 	"\aRequest\x12\x0e.ClientRequest\x1a\f.ClientReply\"\x00\x12%\n" +
 	"\x06Accept\x12\x0e.AcceptRequest\x1a\t.Accepted\"\x00\x122\n" +
@@ -905,7 +1163,11 @@ const file_proto_paxos_proto_rawDesc = "" +
 	"\aPrepare\x12\x0f.PrepareRequest\x1a\b.Promise\"\x00\x124\n" +
 	"\tHeartBeat\x12\x11.HeartBeatRequest\x1a\x12.HeartBeatResponse\"\x00\x12.\n" +
 	"\aNewView\x12\x0f.NewViewRequest\x1a\x10.NewViewResponse\"\x00\x12B\n" +
-	"\x0eKillRessurrect\x12\x16.KillRessurrectRequest\x1a\x16.google.protobuf.Empty\"\x00B\tZ\a./protob\x06proto3"
+	"\x0eKillRessurrect\x12\x16.KillRessurrectRequest\x1a\x16.google.protobuf.Empty\"\x00\x12.\n" +
+	"\aPrintDB\x12\x0f.PrintDBRequest\x1a\x10.PrintDBResponse\"\x00\x121\n" +
+	"\bPrintLog\x12\x10.PrintLogRequest\x1a\x11.PrintLogResponse\"\x00\x12:\n" +
+	"\vPrintStatus\x12\x13.PrintStatusRequest\x1a\x14.PrintStatusResponse\"\x00\x122\n" +
+	"\tPrintView\x12\x10.PrintLogRequest\x1a\x11.PrintLogResponse\"\x00B\tZ\a./protob\x06proto3"
 
 var (
 	file_proto_paxos_proto_rawDescOnce sync.Once
@@ -919,7 +1181,7 @@ func file_proto_paxos_proto_rawDescGZIP() []byte {
 	return file_proto_paxos_proto_rawDescData
 }
 
-var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
+var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_proto_paxos_proto_goTypes = []any{
 	(*BallotNum)(nil),             // 0: BallotNum
 	(*Transaction)(nil),           // 1: Transaction
@@ -936,7 +1198,13 @@ var file_proto_paxos_proto_goTypes = []any{
 	(*HeartBeatRequest)(nil),      // 12: HeartBeatRequest
 	(*HeartBeatResponse)(nil),     // 13: HeartBeatResponse
 	(*KillRessurrectRequest)(nil), // 14: KillRessurrectRequest
-	(*emptypb.Empty)(nil),         // 15: google.protobuf.Empty
+	(*PrintDBRequest)(nil),        // 15: PrintDBRequest
+	(*PrintDBResponse)(nil),       // 16: PrintDBResponse
+	(*PrintLogRequest)(nil),       // 17: PrintLogRequest
+	(*PrintLogResponse)(nil),      // 18: PrintLogResponse
+	(*PrintStatusRequest)(nil),    // 19: PrintStatusRequest
+	(*PrintStatusResponse)(nil),   // 20: PrintStatusResponse
+	(*emptypb.Empty)(nil),         // 21: google.protobuf.Empty
 }
 var file_proto_paxos_proto_depIdxs = []int32{
 	1,  // 0: ClientRequest.transaction:type_name -> Transaction
@@ -962,15 +1230,23 @@ var file_proto_paxos_proto_depIdxs = []int32{
 	12, // 20: Paxos.HeartBeat:input_type -> HeartBeatRequest
 	10, // 21: Paxos.NewView:input_type -> NewViewRequest
 	14, // 22: Paxos.KillRessurrect:input_type -> KillRessurrectRequest
-	3,  // 23: Paxos.Request:output_type -> ClientReply
-	5,  // 24: Paxos.Accept:output_type -> Accepted
-	15, // 25: Paxos.Commit:output_type -> google.protobuf.Empty
-	9,  // 26: Paxos.Prepare:output_type -> Promise
-	13, // 27: Paxos.HeartBeat:output_type -> HeartBeatResponse
-	11, // 28: Paxos.NewView:output_type -> NewViewResponse
-	15, // 29: Paxos.KillRessurrect:output_type -> google.protobuf.Empty
-	23, // [23:30] is the sub-list for method output_type
-	16, // [16:23] is the sub-list for method input_type
+	15, // 23: Paxos.PrintDB:input_type -> PrintDBRequest
+	17, // 24: Paxos.PrintLog:input_type -> PrintLogRequest
+	19, // 25: Paxos.PrintStatus:input_type -> PrintStatusRequest
+	17, // 26: Paxos.PrintView:input_type -> PrintLogRequest
+	3,  // 27: Paxos.Request:output_type -> ClientReply
+	5,  // 28: Paxos.Accept:output_type -> Accepted
+	21, // 29: Paxos.Commit:output_type -> google.protobuf.Empty
+	9,  // 30: Paxos.Prepare:output_type -> Promise
+	13, // 31: Paxos.HeartBeat:output_type -> HeartBeatResponse
+	11, // 32: Paxos.NewView:output_type -> NewViewResponse
+	21, // 33: Paxos.KillRessurrect:output_type -> google.protobuf.Empty
+	16, // 34: Paxos.PrintDB:output_type -> PrintDBResponse
+	18, // 35: Paxos.PrintLog:output_type -> PrintLogResponse
+	20, // 36: Paxos.PrintStatus:output_type -> PrintStatusResponse
+	18, // 37: Paxos.PrintView:output_type -> PrintLogResponse
+	27, // [27:38] is the sub-list for method output_type
+	16, // [16:27] is the sub-list for method input_type
 	16, // [16:16] is the sub-list for extension type_name
 	16, // [16:16] is the sub-list for extension extendee
 	0,  // [0:16] is the sub-list for field type_name
@@ -987,7 +1263,7 @@ func file_proto_paxos_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_paxos_proto_rawDesc), len(file_proto_paxos_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   15,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

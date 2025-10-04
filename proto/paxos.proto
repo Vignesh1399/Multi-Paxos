@@ -84,6 +84,25 @@ message KillRessurrectRequest {
   bool alive = 1;
 }
 
+message PrintDBRequest {}
+
+message PrintDBResponse {
+  string db_state = 1;
+}
+
+message PrintLogRequest {}
+
+message PrintLogResponse {
+  string log = 1;
+}
+
+message PrintStatusRequest {
+  int64 sequence_number = 1;
+}
+
+message PrintStatusResponse {
+  string status = 1;
+}
 
 
 service Paxos {
@@ -94,4 +113,8 @@ service Paxos {
   rpc HeartBeat(HeartBeatRequest) returns (HeartBeatResponse) {}
   rpc NewView(NewViewRequest) returns (NewViewResponse) {}
   rpc KillRessurrect(KillRessurrectRequest) returns (google.protobuf.Empty) {}
+  rpc PrintDB(PrintDBRequest) returns (PrintDBResponse) {}
+  rpc PrintLog(PrintLogRequest) returns (PrintLogResponse) {}
+  rpc PrintStatus(PrintStatusRequest) returns (PrintStatusResponse) {}
+  rpc PrintView(PrintLogRequest) returns (PrintLogResponse) {}
 }

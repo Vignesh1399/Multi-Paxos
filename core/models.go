@@ -10,12 +10,20 @@ import (
 )
 
 type ServerState int
+type RequestState int
 
 const (
 	Follower ServerState = iota
 	Candidate
 	Leader
 	Dead
+)
+
+const (
+	Accepted RequestState = iota
+	Committed
+	Executed
+	NoStatus
 )
 
 func (s ServerState) String() string {
@@ -30,6 +38,19 @@ func (s ServerState) String() string {
 		return "Dead"
 	default:
 		return "Unknown"
+	}
+}
+
+func (s RequestState) String() string {
+	switch s {
+	case Accepted:
+		return "Accepted"
+	case Committed:
+		return "Committed"
+	case Executed:
+		return "Executed"
+	default:
+		return "No Status"
 	}
 }
 
@@ -52,4 +73,7 @@ type PaxosServer struct {
 	Port                       int64
 	AllAcceptedEntries         map[int64]*pb.AcceptLogEntry
 	HighAcceptedSequenceNumber int64
+	Log                        []string
+	RequestState               map[int64]RequestState
+	NewViewLog                 []string
 }

@@ -63,6 +63,9 @@ func main() {
 		Port:                       int64(*port),
 		LastPrepareReceived:        time.Now(),
 		AllAcceptedEntries:         make(map[int64]*pb.AcceptLogEntry),
+		Log:                        make([]string, 0),
+		RequestState:               make(map[int64]core.RequestState),
+		NewViewLog:                 make([]string, 0),
 	}
 	ps.ResetElectionTimer()
 	pb.RegisterPaxosServer(s, ps)
