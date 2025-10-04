@@ -133,8 +133,7 @@ func (c *Client) SubmitTransaction(ctx context.Context, paxosClient proto.PaxosC
 	return reply, nil
 }
 
-func fireTransactionsInParallel(transactions TransactionSet, clients map[string]*Client, clientTxsInSet map[string][]TransactionInfo) {
-	var nodes []string = []string{"localhost:50051", "localhost:50052", "localhost:50053", "localhost:50054", "localhost:50055"}
+func fireTransactionsInParallel(transactions TransactionSet, clients map[string]*Client, clientTxsInSet map[string][]TransactionInfo, nodes []string) {
 	for _, tx := range transactions.transactions {
 		clientTxsInSet[tx.fromId] = append(clientTxsInSet[tx.fromId], tx)
 	}
@@ -211,6 +210,36 @@ func configureNodes(nodes map[int]bool) {
 	}
 }
 
+func examineNodes(nodes []string) {
+	reader := bufio.NewReader(os.Stdin)
+	for {
+		fmt.Println("\n-- Enter a command --")
+		fmt.Println("1. PrintDB")
+		fmt.Println("2. PrintLog")
+		fmt.Println("3. PrintState")
+		fmt.Println("4. PrintView")
+		fmt.Println("5. Exit")
+		fmt.Print("> ")
+
+		input, _ := reader.ReadString('\n')
+		input = strings.TrimSpace(input)
+		switch input {
+		case "1":
+			utils.CallPrintDB(nodes)
+		case "2":
+			utils.CallPrintLog(nodes)
+		case "3":
+			utils.CallPrintStatus(nodes, 0)
+		case "4":
+			utils.CallPrintView(nodes)
+		case "5":
+			return
+		default:
+			fmt.Println("Invalid command")
+		}
+	}
+}
+
 func main() {
 	csvPath := flag.String("csv", "transactions.csv", "Path to the CSV file containing transactions")
 	flag.Parse()
@@ -244,6 +273,7 @@ func main() {
 	}
 
 	scanner := bufio.NewScanner(os.Stdin)
+	var nodes []string = []string{"localhost:50051", "localhost:50052", "localhost:50053", "localhost:50054", "localhost:50055"}
 
 	for set, transactions := range transactionSets {
 		fmt.Printf("Press 'y' to process Set %d, or 'n' to exit: ", set+1)
@@ -252,7 +282,8 @@ func main() {
 		clientTxsInSet := make(map[string][]TransactionInfo)
 		if strings.ToLower(input) == "y" {
 			configureNodes(transactions.nodes)
-			fireTransactionsInParallel(transactions, clients, clientTxsInSet)
+			fireTransactionsInParallel(transactions, clients, clientTxsInSet, nodes)
+			examineNodes(nodes)
 		} else {
 			log.Println("Exiting...")
 			return

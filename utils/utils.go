@@ -1,6 +1,7 @@
 package utils
 
 import (
+	"context"
 	"fmt"
 	"log"
 
@@ -42,4 +43,80 @@ func RemoveAllByValue(s []string, value string) []string {
 		}
 	}
 	return result
+}
+
+func CallPrintLog(nodes []string) {
+	for _, node := range nodes {
+		conn, err := Connect(node)
+		if err != nil {
+			//log.Printf("Failed to connect to node %s: %v", node, err)
+			continue
+		}
+		defer conn.Close()
+
+		client := pb.NewPaxosClient(conn)
+		resp, err := client.PrintLog(context.Background(), &pb.PrintLogRequest{})
+		if err != nil {
+			//log.Printf("Error calling PrintLog on node %s: %v", node, err)
+			continue
+		}
+		log.Printf("Log from node (%s):\n%s", node, resp.GetLog())
+	}
+}
+
+func CallPrintStatus(nodes []string, seq int64) {
+	for _, node := range nodes {
+		conn, err := Connect(node)
+		if err != nil {
+			//log.Printf("Failed to connect to node %s: %v", node, err)
+			continue
+		}
+		defer conn.Close()
+
+		client := pb.NewPaxosClient(conn)
+		resp, err := client.PrintStatus(context.Background(), &pb.PrintStatusRequest{SequenceNumber: seq})
+		if err != nil {
+			//log.Printf("Error calling PrintStatus on node %s: %v", node, err)
+			continue
+		}
+		log.Printf("Status from node (%s) for seq %d: %s", node, seq, resp.GetStatus())
+	}
+}
+
+func CallPrintView(nodes []string) {
+	for _, node := range nodes {
+		conn, err := Connect(node)
+		if err != nil {
+			//log.Printf("Failed to connect to node %s: %v", node, err)
+			continue
+		}
+		defer conn.Close()
+
+		client := pb.NewPaxosClient(conn)
+		resp, err := client.PrintLog(context.Background(), &pb.PrintLogRequest{})
+		if err != nil {
+			//log.Printf("Error calling PrintLog on node %s: %v", node, err)
+			continue
+		}
+		log.Printf("View from node (%s):\n%s", node, resp.GetLog())
+	}
+}
+
+func CallPrintDB(nodes []string) {
+	for _, node := range nodes {
+		conn, err := Connect(node)
+		if err != nil {
+			//log.Printf("Failed to connect to node %s: %v", node, err)
+			continue
+		}
+		defer conn.Close()
+
+		client := pb.NewPaxosClient(conn)
+		resp, err := client.PrintDB(context.Background(), &pb.PrintDBRequest{})
+		if err != nil {
+			//log.Printf("Error calling PrintDB on node %s: %v", node, err)
+			continue
+		}
+		log.Printf("DB from node (%s):\n%s", node, resp.GetDbState())
+	}
 }
