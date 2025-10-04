@@ -1,5 +1,4 @@
 ## To Do
-1. PrintView / DB /... RPC
-2. Testing!!!
-3. Test scenarios with the TA!!
-4. Understanding checkpointing.
+1. Testing!!!
+2. Test scenarios with the TA!!
+3. Understanding checkpointing.
