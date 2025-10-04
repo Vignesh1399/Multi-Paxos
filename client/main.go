@@ -229,7 +229,12 @@ func examineNodes(nodes []string) {
 		case "2":
 			utils.CallPrintLog(nodes)
 		case "3":
-			utils.CallPrintStatus(nodes, 0)
+			// get sequence number from user
+			fmt.Print("Enter sequence number: ")
+			seqInput, _ := reader.ReadString('\n')
+			seqInput = strings.TrimSpace(seqInput)
+			seq, _ := strconv.ParseInt(seqInput, 10, 64)
+			utils.CallPrintStatus(nodes, seq)
 		case "4":
 			utils.CallPrintView(nodes)
 		case "5":
