@@ -48,9 +48,9 @@ func (s *PaxosServer) PrintStatus(ctx context.Context, request *pb.PrintStatusRe
 	state, exists := s.RequestState[seq]
 	var status string
 	if !exists {
-		status = fmt.Sprint(NoStatus)
+		status = NoStatus.String()
 	} else {
-		status = fmt.Sprintf("%d", state)
+		status = state.String()
 	}
 	return &pb.PrintStatusResponse{Status: status}, nil
 }
