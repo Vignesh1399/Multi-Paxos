@@ -133,57 +133,48 @@ func (c *Client) SubmitTransaction(ctx context.Context, paxosClient proto.PaxosC
 	return reply, nil
 }
 
-func fireTransactionsInParallel(transactions TransactionSet, clients map[string]*Client, clientTxsInSet map[string][]TransactionInfo, nodes []string) {
+func fireTransactionsInParallel(transactions TransactionSet, clients map[string]*Client, nodes []string) {
+	clientTxsInSet := make(map[string][]TransactionInfo)
 	for _, tx := range transactions.transactions {
 		clientTxsInSet[tx.fromId] = append(clientTxsInSet[tx.fromId], tx)
 	}
 
-	maxRounds := 0
-	for _, txs := range clientTxsInSet {
-		if len(txs) > maxRounds {
-			maxRounds = len(txs)
-		}
-	}
-	for i := 0; i < maxRounds; i++ {
-		var wg sync.WaitGroup
-		log.Println("Starting round", i+1)
-		for clientId, clientTxs := range clientTxsInSet {
-			if i >= len(clientTxs) {
-				continue
-			}
-			tx := clientTxs[i]
-			client := clients[clientId]
-			wg.Go(func() {
+	var wg sync.WaitGroup
+	log.Println("Starting to fire transactions for set", transactions.id)
+
+	for ClientId, clientTxs := range clientTxsInSet {
+		wg.Go(func() {
+			client := clients[ClientId]
+			for i, tx := range clientTxs {
 				index := 0
-				var success = false
+				success := false
 				timestamp := time.Now().UnixNano()
 				for !success {
 					conn, err := utils.Connect(nodes[index])
 					if err != nil {
-						log.Println("Client could not connect to any nodes for transaction", "client", client.id, "error", err)
-						return
+						log.Printf("Client %s could not connect to node %s for transaction, error %v\n", client.id, nodes[index], err)
+						index += 1
+						continue
 					}
-					defer conn.Close()
 					paxosClient := proto.NewPaxosClient(conn)
 					ctx, cancel := context.WithTimeout(context.Background(), client.timeout)
-					defer cancel()
 					reply, err := client.SubmitTransaction(ctx, paxosClient, tx.toId, tx.amount, timestamp)
+					conn.Close()
+					cancel()
 					if err != nil {
 						log.Println("Transaction failed", "transaction number", i+1, "client", client.id, "error", err)
-						index++
+						index += 1
 					} else {
 						log.Println("Transaction reply", reply.GetResult(), "transaction number", i+1, "client", client.id, "success")
 						success = true
 					}
 					index = index % len(nodes)
 				}
-			})
-		}
-		wg.Wait()
-		log.Println("Finished round", i+1)
+			}
+		})
 	}
+	wg.Wait()
 	log.Println("Finished executing", len(transactions.transactions), "transactions in set", transactions.id)
-
 }
 
 func configureNodes(nodes map[int]bool) {
@@ -284,10 +275,9 @@ func main() {
 		fmt.Printf("Press 'y' to process Set %d, or 'n' to exit: ", set+1)
 		scanner.Scan()
 		input := scanner.Text()
-		clientTxsInSet := make(map[string][]TransactionInfo)
 		if strings.ToLower(input) == "y" {
 			configureNodes(transactions.nodes)
-			fireTransactionsInParallel(transactions, clients, clientTxsInSet, nodes)
+			fireTransactionsInParallel(transactions, clients, nodes)
 			examineNodes(nodes)
 		} else {
 			log.Println("Exiting...")
