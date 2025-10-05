@@ -156,6 +156,7 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 				index := 0
 				success := false
 				timestamp := time.Now().UnixNano()
+				var num_attempts int = 0
 				for !success {
 					conn, err := utils.Connect(nodes[index])
 					if err != nil {
@@ -176,6 +177,11 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 						success = true
 					}
 					index = index % len(nodes)
+					num_attempts += 1
+					if num_attempts > 10 {
+						log.Printf("Client %s giving up on transaction number %d after %d attempts\n", client.id, i+1, num_attempts)
+						break
+					}
 				}
 			}
 		})
