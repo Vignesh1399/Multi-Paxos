@@ -13,7 +13,6 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 )
 
@@ -122,7 +121,7 @@ func preProcess(records [][]string) ([]TransactionSet, error) {
 }
 
 func (c *Client) SubmitTransaction(ctx context.Context, paxosClient proto.PaxosClient, toId string, amount int64, timestamp int64) (*proto.ClientReply, error) {
-	log.Printf("Client '%s' is submitting transaction: %s -> %s, Amount: %d\n", c.id, c.id, toId, amount)
+	//log.Printf("Client '%s' is submitting transaction: %s -> %s, Amount: %d\n", c.id, c.id, toId, amount)
 	request := &proto.ClientRequest{
 		Transaction: &proto.Transaction{
 			FromClientId: c.id,
@@ -146,67 +145,59 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 		clientTxsInSet[tx.fromId] = append(clientTxsInSet[tx.fromId], tx)
 	}
 
-	var wg sync.WaitGroup
-	log.Println("Starting to fire transactions for set", transactions.id)
+	//log.Println("Starting to fire transactions for set", transactions.id)
 
 	for ClientId, clientTxs := range clientTxsInSet {
-		wg.Go(func() {
+		go func(ClientId string, clientTxs []TransactionInfo) {
 			client := clients[ClientId]
-			for i, tx := range clientTxs {
+			for _, tx := range clientTxs {
 				index := 0
 				success := false
 				timestamp := time.Now().UnixNano()
-				var num_attempts int = 0
 				for !success {
 					conn, err := utils.Connect(nodes[index])
 					if err != nil {
-						log.Printf("Client %s could not connect to node %s for transaction, error %v\n", client.id, nodes[index], err)
+						//log.Printf("Client %s could not connect to node %s for transaction, error %v\n", client.id, nodes[index], err)
 						index += 1
 						continue
 					}
 					paxosClient := proto.NewPaxosClient(conn)
 					ctx, cancel := context.WithTimeout(context.Background(), client.timeout)
-					reply, err := client.SubmitTransaction(ctx, paxosClient, tx.toId, tx.amount, timestamp)
+					_, err = client.SubmitTransaction(ctx, paxosClient, tx.toId, tx.amount, timestamp)
 					conn.Close()
 					cancel()
 					if err != nil {
-						log.Println("Transaction failed", "transaction number", i+1, "client", client.id, "error", err)
+						//log.Println("Transaction failed", "transaction number", i+1, "client", client.id, "error", err)
 						index += 1
 					} else {
-						log.Println("Transaction reply", reply.GetResult(), "transaction number", i+1, "client", client.id, "success")
+						//log.Println("Transaction reply", reply.GetResult(), "transaction number", i+1, "client", client.id, "success")
 						success = true
 					}
 					index = index % len(nodes)
-					num_attempts += 1
-					if num_attempts >= 15 {
-						log.Printf("Client %s giving up on transaction number %d after %d attempts\n", client.id, i+1, num_attempts)
-						break
-					}
 				}
 			}
-		})
+		}(ClientId, clientTxs)
 	}
-	wg.Wait()
-	log.Println("Finished executing", len(transactions.transactions), "transactions in set", transactions.id)
+	//log.Println("Finished executing", len(transactions.transactions), "transactions in set", transactions.id)
 }
 
 func configureNodes(nodes map[int]bool) {
 	for i := 1; i < 6; i++ {
 		conn, err := utils.Connect(fmt.Sprintf("localhost:5005%d", i))
 		if err != nil {
-			log.Println("Could not connect to node", i, "error", err)
+			//log.Println("Could not connect to node", i, "error", err)
 			continue
 		}
 		defer conn.Close()
 		paxosClient := proto.NewPaxosClient(conn)
 		ctx := context.Background()
 		if nodes[i] {
-			log.Printf("Resurrecting node n%d\n", i)
+			//log.Printf("Resurrecting node n%d\n", i)
 			paxosClient.KillRessurrect(ctx, &proto.KillRessurrectRequest{
 				Alive: true,
 			})
 		} else {
-			log.Printf("Killing node n%d\n", i)
+			//log.Printf("Killing node n%d\n", i)
 			paxosClient.KillRessurrect(ctx, &proto.KillRessurrectRequest{
 				Alive: false,
 			})
@@ -252,9 +243,9 @@ func examineNodes(nodes []string) {
 func segmentAndRunTransactions(transactions TransactionSet, clients map[string]*Client, nodes []string) {
 	var batchTransactions []TransactionInfo
 
-	for txIndex, tx := range transactions.transactions {
+	for _, tx := range transactions.transactions {
 		if tx.fromId == "LF" && tx.toId == "LF" && tx.amount == 0 {
-			log.Printf("Segmenting transactions at index %d\n", txIndex)
+			//log.Printf("Segmenting transactions at index %d\n", txIndex)
 			fireTransactionsInParallel(TransactionSet{
 				id:           transactions.id,
 				transactions: batchTransactions,
@@ -267,7 +258,7 @@ func segmentAndRunTransactions(transactions TransactionSet, clients map[string]*
 		batchTransactions = append(batchTransactions, tx)
 	}
 	if len(batchTransactions) > 0 {
-		log.Printf("Firing remaining %d transactions\n", len(batchTransactions))
+		//log.Printf("Firing remaining %d transactions\n", len(batchTransactions))
 		fireTransactionsInParallel(TransactionSet{
 			id:           transactions.id,
 			transactions: batchTransactions,
