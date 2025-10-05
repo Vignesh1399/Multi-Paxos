@@ -96,7 +96,7 @@ func (s *PaxosServer) ProposeNewView() {
 
 	if acceptedCount >= quorum {
 		log.Printf("[Node: %s] NewView accepted by quorum (%d/%d). Broadcasting commits.", s.NodeId, acceptedCount, len(s.Peers))
-		for seq := s.LastExecSeq + 1; seq <= s.HighAcceptedSequenceNumber; seq++ {
+		for seq := int64(1); seq <= s.HighAcceptedSequenceNumber; seq++ {
 			entry := s.AllAcceptedEntries[seq]
 			commitReq := &pb.CommitRequest{
 				BallotNumber:   s.CurrentBallot,
