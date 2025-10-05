@@ -35,12 +35,7 @@ func main() {
 		DB:       0,  // use default DB
 	})
 	defer rdb.Close()
-	var state core.ServerState
-	if *port == 50051 {
-		state = core.Leader
-	} else {
-		state = core.Follower
-	}
+	var state = core.Follower
 	// hard code leader nodeId
 	//LeadernodeId := int64(50051)
 	nodeId := fmt.Sprintf("localhost:%d", *port)
@@ -66,9 +61,11 @@ func main() {
 		Log:                        make([]string, 0),
 		RequestState:               make(map[int64]core.RequestState),
 		NewViewLog:                 make([]string, 0),
+		ElectionTimer:              nil,
 	}
-	ps.ResetElectionTimer()
+
 	pb.RegisterPaxosServer(s, ps)
+	ps.ResetElectionTimer()
 
 	log.Println("server listening at", lis.Addr())
 	go func() {
@@ -80,5 +77,6 @@ func main() {
 	sigs := make(chan os.Signal, 1)
 	signal.Notify(sigs, syscall.SIGINT, syscall.SIGTERM)
 	<-sigs
+	s.GracefulStop()
 	log.Println("Interrupt received, closing peer connections...")
 }
