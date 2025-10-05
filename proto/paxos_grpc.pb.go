@@ -31,6 +31,7 @@ const (
 	Paxos_PrintLog_FullMethodName       = "/Paxos/PrintLog"
 	Paxos_PrintStatus_FullMethodName    = "/Paxos/PrintStatus"
 	Paxos_PrintView_FullMethodName      = "/Paxos/PrintView"
+	Paxos_KillLeader_FullMethodName     = "/Paxos/KillLeader"
 )
 
 // PaxosClient is the client API for Paxos service.
@@ -48,6 +49,7 @@ type PaxosClient interface {
 	PrintLog(ctx context.Context, in *PrintLogRequest, opts ...grpc.CallOption) (*PrintLogResponse, error)
 	PrintStatus(ctx context.Context, in *PrintStatusRequest, opts ...grpc.CallOption) (*PrintStatusResponse, error)
 	PrintView(ctx context.Context, in *PrintLogRequest, opts ...grpc.CallOption) (*PrintLogResponse, error)
+	KillLeader(ctx context.Context, in *KillLeaderRequest, opts ...grpc.CallOption) (*KillLeaderResponse, error)
 }
 
 type paxosClient struct {
@@ -168,6 +170,16 @@ func (c *paxosClient) PrintView(ctx context.Context, in *PrintLogRequest, opts .
 	return out, nil
 }
 
+func (c *paxosClient) KillLeader(ctx context.Context, in *KillLeaderRequest, opts ...grpc.CallOption) (*KillLeaderResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(KillLeaderResponse)
+	err := c.cc.Invoke(ctx, Paxos_KillLeader_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // PaxosServer is the server API for Paxos service.
 // All implementations must embed UnimplementedPaxosServer
 // for forward compatibility.
@@ -183,6 +195,7 @@ type PaxosServer interface {
 	PrintLog(context.Context, *PrintLogRequest) (*PrintLogResponse, error)
 	PrintStatus(context.Context, *PrintStatusRequest) (*PrintStatusResponse, error)
 	PrintView(context.Context, *PrintLogRequest) (*PrintLogResponse, error)
+	KillLeader(context.Context, *KillLeaderRequest) (*KillLeaderResponse, error)
 	mustEmbedUnimplementedPaxosServer()
 }
 
@@ -225,6 +238,9 @@ func (UnimplementedPaxosServer) PrintStatus(context.Context, *PrintStatusRequest
 }
 func (UnimplementedPaxosServer) PrintView(context.Context, *PrintLogRequest) (*PrintLogResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method PrintView not implemented")
+}
+func (UnimplementedPaxosServer) KillLeader(context.Context, *KillLeaderRequest) (*KillLeaderResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method KillLeader not implemented")
 }
 func (UnimplementedPaxosServer) mustEmbedUnimplementedPaxosServer() {}
 func (UnimplementedPaxosServer) testEmbeddedByValue()               {}
@@ -445,6 +461,24 @@ func _Paxos_PrintView_Handler(srv interface{}, ctx context.Context, dec func(int
 	return interceptor(ctx, in, info, handler)
 }
 
+func _Paxos_KillLeader_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(KillLeaderRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PaxosServer).KillLeader(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Paxos_KillLeader_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PaxosServer).KillLeader(ctx, req.(*KillLeaderRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // Paxos_ServiceDesc is the grpc.ServiceDesc for Paxos service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -495,6 +529,10 @@ var Paxos_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "PrintView",
 			Handler:    _Paxos_PrintView_Handler,
+		},
+		{
+			MethodName: "KillLeader",
+			Handler:    _Paxos_KillLeader_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

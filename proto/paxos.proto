@@ -104,6 +104,10 @@ message PrintStatusResponse {
   string status = 1;
 }
 
+message KillLeaderRequest {}
+
+message KillLeaderResponse {}
+
 
 service Paxos {
   rpc Request(ClientRequest) returns (ClientReply) {}
@@ -117,4 +121,5 @@ service Paxos {
   rpc PrintLog(PrintLogRequest) returns (PrintLogResponse) {}
   rpc PrintStatus(PrintStatusRequest) returns (PrintStatusResponse) {}
   rpc PrintView(PrintLogRequest) returns (PrintLogResponse) {}
+  rpc KillLeader(KillLeaderRequest) returns (KillLeaderResponse) {}
 }

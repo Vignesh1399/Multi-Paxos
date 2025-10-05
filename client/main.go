@@ -49,6 +49,13 @@ func parseTransactionString(txString string) (TransactionInfo, error) {
 	matches := re.FindStringSubmatch(txString)
 
 	if len(matches) != 4 {
+		if strings.Contains(txString, "LF") {
+			return TransactionInfo{
+				fromId: "LF",
+				toId:   "LF",
+				amount: 0,
+			}, nil
+		}
 		return TransactionInfo{}, fmt.Errorf("invalid transaction string: %s", txString)
 	}
 	transactions.fromId = strings.TrimSpace(matches[1])
@@ -236,6 +243,33 @@ func examineNodes(nodes []string) {
 	}
 }
 
+func segmentAndRunTransactions(transactions TransactionSet, clients map[string]*Client, nodes []string) {
+	var batchTransactions []TransactionInfo
+
+	for txIndex, tx := range transactions.transactions {
+		if tx.fromId == "LF" && tx.toId == "LF" && tx.amount == 0 {
+			log.Printf("Segmenting transactions at index %d\n", txIndex)
+			fireTransactionsInParallel(TransactionSet{
+				id:           transactions.id,
+				transactions: batchTransactions,
+				nodes:        transactions.nodes,
+			}, clients, nodes)
+			batchTransactions = []TransactionInfo{}
+			utils.CallKillLeader(nodes)
+			continue
+		}
+		batchTransactions = append(batchTransactions, tx)
+	}
+	if len(batchTransactions) > 0 {
+		log.Printf("Firing remaining %d transactions after last LF\n", len(batchTransactions))
+		fireTransactionsInParallel(TransactionSet{
+			id:           transactions.id,
+			transactions: batchTransactions,
+			nodes:        transactions.nodes,
+		}, clients, nodes)
+	}
+}
+
 func main() {
 	csvPath := flag.String("csv", "transactions.csv", "Path to the CSV file containing transactions")
 	flag.Parse()
@@ -277,7 +311,7 @@ func main() {
 		input := scanner.Text()
 		if strings.ToLower(input) == "y" {
 			configureNodes(transactions.nodes)
-			fireTransactionsInParallel(transactions, clients, nodes)
+			segmentAndRunTransactions(transactions, clients, nodes)
 			examineNodes(nodes)
 		} else {
 			log.Println("Exiting...")

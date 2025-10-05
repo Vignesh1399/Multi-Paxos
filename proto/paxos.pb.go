@@ -1078,6 +1078,78 @@ func (x *PrintStatusResponse) GetStatus() string {
 	return ""
 }
 
+type KillLeaderRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KillLeaderRequest) Reset() {
+	*x = KillLeaderRequest{}
+	mi := &file_proto_paxos_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KillLeaderRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KillLeaderRequest) ProtoMessage() {}
+
+func (x *KillLeaderRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KillLeaderRequest.ProtoReflect.Descriptor instead.
+func (*KillLeaderRequest) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{21}
+}
+
+type KillLeaderResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *KillLeaderResponse) Reset() {
+	*x = KillLeaderResponse{}
+	mi := &file_proto_paxos_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *KillLeaderResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*KillLeaderResponse) ProtoMessage() {}
+
+func (x *KillLeaderResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_proto_paxos_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use KillLeaderResponse.ProtoReflect.Descriptor instead.
+func (*KillLeaderResponse) Descriptor() ([]byte, []int) {
+	return file_proto_paxos_proto_rawDescGZIP(), []int{22}
+}
+
 var File_proto_paxos_proto protoreflect.FileDescriptor
 
 const file_proto_paxos_proto_rawDesc = "" +
@@ -1155,7 +1227,9 @@ const file_proto_paxos_proto_rawDesc = "" +
 	"\x12PrintStatusRequest\x12'\n" +
 	"\x0fsequence_number\x18\x01 \x01(\x03R\x0esequenceNumber\"-\n" +
 	"\x13PrintStatusResponse\x12\x16\n" +
-	"\x06status\x18\x01 \x01(\tR\x06status2\xb2\x04\n" +
+	"\x06status\x18\x01 \x01(\tR\x06status\"\x13\n" +
+	"\x11KillLeaderRequest\"\x14\n" +
+	"\x12KillLeaderResponse2\xeb\x04\n" +
 	"\x05Paxos\x12)\n" +
 	"\aRequest\x12\x0e.ClientRequest\x1a\f.ClientReply\"\x00\x12%\n" +
 	"\x06Accept\x12\x0e.AcceptRequest\x1a\t.Accepted\"\x00\x122\n" +
@@ -1167,7 +1241,9 @@ const file_proto_paxos_proto_rawDesc = "" +
 	"\aPrintDB\x12\x0f.PrintDBRequest\x1a\x10.PrintDBResponse\"\x00\x121\n" +
 	"\bPrintLog\x12\x10.PrintLogRequest\x1a\x11.PrintLogResponse\"\x00\x12:\n" +
 	"\vPrintStatus\x12\x13.PrintStatusRequest\x1a\x14.PrintStatusResponse\"\x00\x122\n" +
-	"\tPrintView\x12\x10.PrintLogRequest\x1a\x11.PrintLogResponse\"\x00B\tZ\a./protob\x06proto3"
+	"\tPrintView\x12\x10.PrintLogRequest\x1a\x11.PrintLogResponse\"\x00\x127\n" +
+	"\n" +
+	"KillLeader\x12\x12.KillLeaderRequest\x1a\x13.KillLeaderResponse\"\x00B\tZ\a./protob\x06proto3"
 
 var (
 	file_proto_paxos_proto_rawDescOnce sync.Once
@@ -1181,7 +1257,7 @@ func file_proto_paxos_proto_rawDescGZIP() []byte {
 	return file_proto_paxos_proto_rawDescData
 }
 
-var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_proto_paxos_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_proto_paxos_proto_goTypes = []any{
 	(*BallotNum)(nil),             // 0: BallotNum
 	(*Transaction)(nil),           // 1: Transaction
@@ -1204,7 +1280,9 @@ var file_proto_paxos_proto_goTypes = []any{
 	(*PrintLogResponse)(nil),      // 18: PrintLogResponse
 	(*PrintStatusRequest)(nil),    // 19: PrintStatusRequest
 	(*PrintStatusResponse)(nil),   // 20: PrintStatusResponse
-	(*emptypb.Empty)(nil),         // 21: google.protobuf.Empty
+	(*KillLeaderRequest)(nil),     // 21: KillLeaderRequest
+	(*KillLeaderResponse)(nil),    // 22: KillLeaderResponse
+	(*emptypb.Empty)(nil),         // 23: google.protobuf.Empty
 }
 var file_proto_paxos_proto_depIdxs = []int32{
 	1,  // 0: ClientRequest.transaction:type_name -> Transaction
@@ -1234,19 +1312,21 @@ var file_proto_paxos_proto_depIdxs = []int32{
 	17, // 24: Paxos.PrintLog:input_type -> PrintLogRequest
 	19, // 25: Paxos.PrintStatus:input_type -> PrintStatusRequest
 	17, // 26: Paxos.PrintView:input_type -> PrintLogRequest
-	3,  // 27: Paxos.Request:output_type -> ClientReply
-	5,  // 28: Paxos.Accept:output_type -> Accepted
-	21, // 29: Paxos.Commit:output_type -> google.protobuf.Empty
-	9,  // 30: Paxos.Prepare:output_type -> Promise
-	13, // 31: Paxos.HeartBeat:output_type -> HeartBeatResponse
-	11, // 32: Paxos.NewView:output_type -> NewViewResponse
-	21, // 33: Paxos.KillRessurrect:output_type -> google.protobuf.Empty
-	16, // 34: Paxos.PrintDB:output_type -> PrintDBResponse
-	18, // 35: Paxos.PrintLog:output_type -> PrintLogResponse
-	20, // 36: Paxos.PrintStatus:output_type -> PrintStatusResponse
-	18, // 37: Paxos.PrintView:output_type -> PrintLogResponse
-	27, // [27:38] is the sub-list for method output_type
-	16, // [16:27] is the sub-list for method input_type
+	21, // 27: Paxos.KillLeader:input_type -> KillLeaderRequest
+	3,  // 28: Paxos.Request:output_type -> ClientReply
+	5,  // 29: Paxos.Accept:output_type -> Accepted
+	23, // 30: Paxos.Commit:output_type -> google.protobuf.Empty
+	9,  // 31: Paxos.Prepare:output_type -> Promise
+	13, // 32: Paxos.HeartBeat:output_type -> HeartBeatResponse
+	11, // 33: Paxos.NewView:output_type -> NewViewResponse
+	23, // 34: Paxos.KillRessurrect:output_type -> google.protobuf.Empty
+	16, // 35: Paxos.PrintDB:output_type -> PrintDBResponse
+	18, // 36: Paxos.PrintLog:output_type -> PrintLogResponse
+	20, // 37: Paxos.PrintStatus:output_type -> PrintStatusResponse
+	18, // 38: Paxos.PrintView:output_type -> PrintLogResponse
+	22, // 39: Paxos.KillLeader:output_type -> KillLeaderResponse
+	28, // [28:40] is the sub-list for method output_type
+	16, // [16:28] is the sub-list for method input_type
 	16, // [16:16] is the sub-list for extension type_name
 	16, // [16:16] is the sub-list for extension extendee
 	0,  // [0:16] is the sub-list for field type_name
@@ -1263,7 +1343,7 @@ func file_proto_paxos_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_proto_paxos_proto_rawDesc), len(file_proto_paxos_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   21,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

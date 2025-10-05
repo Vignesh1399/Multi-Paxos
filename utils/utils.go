@@ -120,3 +120,24 @@ func CallPrintDB(nodes []string) {
 		log.Printf("DB from node (%s):\n%s", node, resp.GetDbState())
 	}
 }
+
+func CallKillLeader(nodes []string) {
+	for _, node := range nodes {
+		conn, err := Connect(node)
+		if err != nil {
+			//log.Printf("Failed to connect to node %s: %v", node, err)
+			continue
+		}
+		defer conn.Close()
+
+		client := pb.NewPaxosClient(conn)
+		_, err = client.KillLeader(context.Background(), &pb.KillLeaderRequest{})
+		if err != nil {
+			//log.Printf("Error calling KillLeader on node %s: %v", node, err)
+			continue
+		} else {
+			log.Printf("Killed leader on node (%s)", node)
+			return
+		}
+	}
+}

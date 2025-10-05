@@ -2,6 +2,7 @@ package core
 
 import (
 	"context"
+	"fmt"
 	"log"
 	pb "paxos/proto"
 
@@ -23,4 +24,17 @@ func (s *PaxosServer) KillRessurrect(ctx context.Context, request *pb.KillRessur
 		s.ElectionTimer.Stop()
 	}
 	return &emptypb.Empty{}, nil
+}
+
+func (s *PaxosServer) KillLeader(ctx context.Context, request *pb.KillLeaderRequest) (*pb.KillLeaderResponse, error) {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
+	if s.State == Leader {
+		log.Printf("[Node: %s] Killing leader node\n", s.NodeId)
+		s.State = Dead
+		s.ElectionTimer.Stop()
+		return &pb.KillLeaderResponse{}, nil
+	}
+	log.Printf("[Node: %s] Node is not the leader, cannot kill\n", s.NodeId)
+	return &pb.KillLeaderResponse{}, fmt.Errorf("node is not the leader, cannot kill")
 }
