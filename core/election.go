@@ -12,13 +12,14 @@ import (
 	"time"
 )
 
-var tp = time.Duration(rand.Intn(100)+300) * time.Millisecond
+var tp = time.Duration(rand.Intn(100)+200) * time.Millisecond
+var te = time.Duration(rand.Intn(100)+450) * time.Millisecond
 
 func (s *PaxosServer) ResetElectionTimer() {
 	if s.ElectionTimer != nil {
 		s.ElectionTimer.Stop()
 	}
-	s.ElectionTimer = time.AfterFunc(time.Duration(rand.Intn(100)+300)*time.Millisecond, func() {
+	s.ElectionTimer = time.AfterFunc(te, func() {
 		s.handleElectionTimeout()
 	})
 }
@@ -144,16 +145,18 @@ func (s *PaxosServer) BecomeLeader() {
 func (s *PaxosServer) HeartBeat(ctx context.Context, request *pb.HeartBeatRequest) (*pb.HeartBeatResponse, error) {
 	//log.Printf("[Node %s] HearBeat received from leader\n", s.NodeId)
 	//s.ElectionTimer.Stop()
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
 	if IsDead(s.State) {
 		return &pb.HeartBeatResponse{}, fmt.Errorf("node %s is dead, cannot process request", s.NodeId)
 	}
 	s.ResetElectionTimer()
-	s.LastPrepareReceived = time.Now()
+	//s.LastPrepareReceived = time.Now()
 	return &pb.HeartBeatResponse{}, nil
 }
 
 func (s *PaxosServer) startHearBeat() {
-	ticker := time.NewTicker(50 * time.Millisecond)
+	ticker := time.NewTicker(10 * time.Millisecond)
 	defer ticker.Stop()
 
 	for {
