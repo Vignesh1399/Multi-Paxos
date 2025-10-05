@@ -93,7 +93,7 @@ func CallPrintView(nodes []string) {
 		defer conn.Close()
 
 		client := pb.NewPaxosClient(conn)
-		resp, err := client.PrintLog(context.Background(), &pb.PrintLogRequest{})
+		resp, err := client.PrintView(context.Background(), &pb.PrintLogRequest{})
 		if err != nil {
 			//log.Printf("Error calling PrintLog on node %s: %v", node, err)
 			continue
