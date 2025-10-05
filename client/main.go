@@ -178,7 +178,7 @@ func fireTransactionsInParallel(transactions TransactionSet, clients map[string]
 					}
 					index = index % len(nodes)
 					num_attempts += 1
-					if num_attempts >= 10 {
+					if num_attempts >= 15 {
 						log.Printf("Client %s giving up on transaction number %d after %d attempts\n", client.id, i+1, num_attempts)
 						break
 					}
@@ -267,7 +267,7 @@ func segmentAndRunTransactions(transactions TransactionSet, clients map[string]*
 		batchTransactions = append(batchTransactions, tx)
 	}
 	if len(batchTransactions) > 0 {
-		log.Printf("Firing remaining %d transactions after last LF\n", len(batchTransactions))
+		log.Printf("Firing remaining %d transactions\n", len(batchTransactions))
 		fireTransactionsInParallel(TransactionSet{
 			id:           transactions.id,
 			transactions: batchTransactions,

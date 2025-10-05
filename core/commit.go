@@ -15,12 +15,12 @@ import (
 )
 
 func (s *PaxosServer) Commit(ctx context.Context, request *pb.CommitRequest) (*emptypb.Empty, error) {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
 	if IsDead(s.State) {
 		return &emptypb.Empty{}, fmt.Errorf("node %s is dead, cannot process commit", s.NodeId)
 	}
 	s.ResetElectionTimer()
-	s.Mu.Lock()
-	defer s.Mu.Unlock()
 
 	// add to log
 	requestStr := fmt.Sprintf("%+v", request)

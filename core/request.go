@@ -8,14 +8,15 @@ import (
 )
 
 func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*pb.ClientReply, error) {
-
+	s.Mu.Lock()
 	if s.State != Leader {
+		s.Mu.Unlock()
 		return &pb.ClientReply{
 			Result:       false,
 			BallotNumber: s.CurrentBallot,
 		}, fmt.Errorf("%s node is not the leader", s.NodeId)
 	}
-	s.Mu.Lock()
+
 	requestStr := fmt.Sprintf("%+v", request)
 	s.Log = append(s.Log, requestStr)
 	s.Mu.Unlock()
