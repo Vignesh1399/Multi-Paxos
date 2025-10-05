@@ -12,14 +12,16 @@ import (
 	"time"
 )
 
-var tp = time.Duration(rand.Intn(100)+100) * time.Millisecond
-var te = time.Duration(rand.Intn(100)+300) * time.Millisecond
+var tp = time.Duration(rand.Intn(100)+400) * time.Millisecond
+var te = time.Duration(rand.Intn(100)+400) * time.Millisecond
 
 func (s *PaxosServer) ResetElectionTimer() {
+	rand.NewSource(time.Now().UnixNano())
+	t := time.Duration(rand.Intn(100)) * time.Millisecond
 	if s.ElectionTimer != nil {
 		s.ElectionTimer.Stop()
 	}
-	s.ElectionTimer = time.AfterFunc(te, func() {
+	s.ElectionTimer = time.AfterFunc(te+t, func() {
 		s.handleElectionTimeout()
 	})
 }
@@ -38,6 +40,7 @@ func (s *PaxosServer) handleElectionTimeout() {
 }
 
 func (s *PaxosServer) startElection() {
+	// lock grabbed by the caller
 	s.State = Candidate
 	log.Printf("[Node: %s] Starting new election.\n", s.NodeId)
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
@@ -151,7 +154,7 @@ func (s *PaxosServer) HeartBeat(ctx context.Context, request *pb.HeartBeatReques
 		return &pb.HeartBeatResponse{}, fmt.Errorf("node %s is dead, cannot process request", s.NodeId)
 	}
 	s.ResetElectionTimer()
-	//s.LastPrepareReceived = time.Now()
+	s.LastPrepareReceived = time.Now()
 	return &pb.HeartBeatResponse{}, nil
 }
 
