@@ -11,11 +11,11 @@ import (
 	"time"
 )
 
-var tp = time.Duration(100) * time.Millisecond
+var tp = time.Duration(50) * time.Millisecond
 
 func (s *PaxosServer) ResetElectionTimer() {
 	rand.NewSource(time.Now().UnixNano())
-	te := time.Duration(rand.Intn(100)+150) * time.Millisecond
+	te := time.Duration(rand.Intn(100)+100) * time.Millisecond
 	if s.ElectionTimer != nil {
 		s.ElectionTimer.Stop()
 	}
@@ -187,13 +187,6 @@ func (s *PaxosServer) startHearBeat() {
 }
 
 func (s *PaxosServer) SendHeartBeat(peer string) {
-	// conn, err := utils.Connect(peer)
-	// if err != nil {
-	// 	// log.Printf("[Node: %s] Cannot connect to send hearbeat to %s: %v\n", s.NodeId, peer, err)
-	// 	return
-	// }
-	// defer conn.Close()
-
 	client := s.Connections[peer]
 	_, err := client.HeartBeat(context.Background(), &pb.HeartBeatRequest{})
 	if err != nil {
