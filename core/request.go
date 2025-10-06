@@ -9,12 +9,28 @@ import (
 
 func (s *PaxosServer) Request(ctx context.Context, request *pb.ClientRequest) (*pb.ClientReply, error) {
 	s.Mu.Lock()
+	if IsDead(s.State) {
+		s.Mu.Unlock()
+		return &pb.ClientReply{
+			Result: false,
+		}, fmt.Errorf("node %s is dead, cannot process request", s.NodeId)
+	}
+	if s.State == Starting {
+		s.startElection()
+		s.ResetElectionTimer()
+		// s.Mu.Unlock()
+		// return &pb.ClientReply{
+		// 	Result: false,
+		// }, fmt.Errorf("%s node is starting election", s.NodeId)
+	}
 	if s.State != Leader {
+		ballot := s.CurrentBallot
+		nodeId := s.NodeId
 		s.Mu.Unlock()
 		return &pb.ClientReply{
 			Result:       false,
-			BallotNumber: s.CurrentBallot,
-		}, fmt.Errorf("%s node is not the leader", s.NodeId)
+			BallotNumber: ballot,
+		}, fmt.Errorf("%s node is not the leader", nodeId)
 	}
 
 	requestStr := fmt.Sprintf("%+v", request)

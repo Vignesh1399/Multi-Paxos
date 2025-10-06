@@ -17,6 +17,7 @@ const (
 	Candidate
 	Leader
 	Dead
+	Starting
 )
 
 const (
@@ -36,6 +37,8 @@ func (s ServerState) String() string {
 		return "Leader"
 	case Dead:
 		return "Dead"
+	case Starting:
+		return "Starting"
 	default:
 		return "Unknown"
 	}

@@ -36,7 +36,6 @@ func main() {
 		DB:       0,  // use default DB
 	})
 	defer rdb.Close()
-	var state = core.Follower
 	// hard code leader nodeId
 	//LeadernodeId := int64(50051)
 	nodeId := fmt.Sprintf("localhost:%d", *port)
@@ -51,7 +50,7 @@ func main() {
 		RedisClient:                rdb,
 		LastExecSeq:                0,
 		Pending:                    make(map[int64]*pb.ClientRequest),
-		State:                      state,
+		State:                      core.Starting,
 		HighAcceptedSequenceNumber: 0,
 		CurrentBallot:              nil,
 		Peers:                      peers,
@@ -77,7 +76,6 @@ func main() {
 	}
 
 	pb.RegisterPaxosServer(s, ps)
-	ps.ResetElectionTimer()
 
 	log.Println("server listening at", lis.Addr())
 	go func() {
