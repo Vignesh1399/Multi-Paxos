@@ -194,7 +194,7 @@ func (s *PaxosServer) SendHeartBeat(peer string) {
 	// }
 	// defer conn.Close()
 
-	client := pb.NewPaxosClient(s.Connections[peer])
+	client := s.Connections[peer]
 	_, err := client.HeartBeat(context.Background(), &pb.HeartBeatRequest{})
 	if err != nil {
 		// log.Printf("[Node: %s] Error sending hearbeat to %s: %v\n", s.NodeId, peer, err)

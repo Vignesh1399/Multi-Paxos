@@ -79,12 +79,7 @@ func (s *PaxosServer) GetAcceptLog() ([]*pb.AcceptLogEntry, error) {
 }
 
 func (s *PaxosServer) sendPrepare(ctx context.Context, peer string, request *pb.PrepareRequest) (*pb.Promise, error) {
-	// conn, err := utils.Connect(peer)
-	// if err != nil {
-	// 	return nil, fmt.Errorf("did not connect: %w", err)
-	// }
-	// defer conn.Close()
 
-	client := pb.NewPaxosClient(s.Connections[peer])
+	client := s.Connections[peer]
 	return client.Prepare(ctx, request)
 }

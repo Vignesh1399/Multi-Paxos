@@ -63,16 +63,17 @@ func main() {
 		RequestState:               make(map[int64]core.RequestState),
 		NewViewLog:                 make([]string, 0),
 		ElectionTimer:              nil,
-		Connections:                make(map[string]*grpc.ClientConn),
+		Connections:                make(map[string]pb.PaxosClient),
 	}
 
 	for _, peer := range peers {
 		conn, err := utils.Connect(peer)
+		client := pb.NewPaxosClient(conn)
 		if err != nil {
 			log.Printf("[Node: %s] Cannot connect to peer %s: %v\n", ps.NodeId, peer, err)
 			continue
 		}
-		ps.Connections[peer] = conn
+		ps.Connections[peer] = client
 	}
 
 	pb.RegisterPaxosServer(s, ps)
