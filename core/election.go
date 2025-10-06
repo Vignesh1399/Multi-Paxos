@@ -12,8 +12,8 @@ import (
 	"time"
 )
 
-var tp = time.Duration(rand.Intn(100)+400) * time.Millisecond
-var te = time.Duration(rand.Intn(100)+400) * time.Millisecond
+var tp = time.Duration(rand.Intn(100)+100) * time.Millisecond
+var te = time.Duration(rand.Intn(100)+100) * time.Millisecond
 
 func (s *PaxosServer) ResetElectionTimer() {
 	rand.NewSource(time.Now().UnixNano())
@@ -32,7 +32,7 @@ func (s *PaxosServer) handleElectionTimeout() {
 
 	if time.Since(s.LastPrepareReceived) < tp {
 		log.Printf("[Node: %s] received a Prepare message recently.\n", s.NodeId)
-		s.ResetElectionTimer()
+		//s.ResetElectionTimer()
 		return
 	}
 
@@ -139,8 +139,8 @@ func (s *PaxosServer) startElection() {
 
 func (s *PaxosServer) BecomeLeader() {
 	// just send new view don't wait for accpet log to be written
-	s.ProposeNewView()
 	s.State = Leader
+	s.ProposeNewView()
 	log.Printf("\n[Node: %s] Became Leader with ballot %v\n\n", s.NodeId, s.CurrentBallot)
 	go s.startHearBeat()
 }
@@ -173,7 +173,10 @@ func (s *PaxosServer) startHearBeat() {
 		s.Mu.Unlock()
 		for _, peerAddr := range s.Peers {
 			if peerAddr == s.NodeId {
+				s.Mu.Lock()
 				s.ResetElectionTimer()
+				s.LastPrepareReceived = time.Now()
+				s.Mu.Unlock()
 				continue
 			}
 			go s.SendHeartBeat(peerAddr)
