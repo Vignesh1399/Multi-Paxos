@@ -71,13 +71,13 @@ func (s *PaxosServer) Accept(ctx context.Context, request *pb.AcceptRequest) (*p
 }
 
 func (s *PaxosServer) sendAccept(ctx context.Context, peer string, request *pb.AcceptRequest) (*pb.Accepted, error) {
-	conn, err := utils.Connect(peer)
-	if err != nil {
-		return nil, fmt.Errorf("did not connect: %w", err)
-	}
-	defer conn.Close()
+	// conn, err := utils.Connect(peer)
+	// if err != nil {
+	// 	return nil, fmt.Errorf("did not connect: %w", err)
+	// }
+	// defer conn.Close()
 
-	client := pb.NewPaxosClient(conn)
+	client := pb.NewPaxosClient(s.Connections[peer])
 
 	accepted, err := client.Accept(ctx, request)
 	if err != nil {

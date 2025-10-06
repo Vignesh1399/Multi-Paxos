@@ -7,6 +7,7 @@ import (
 	pb "paxos/proto"
 
 	"github.com/redis/go-redis/v9"
+	"google.golang.org/grpc"
 )
 
 type ServerState int
@@ -76,4 +77,5 @@ type PaxosServer struct {
 	Log                        []string
 	RequestState               map[int64]RequestState
 	NewViewLog                 []string
+	Connections                map[string]*grpc.ClientConn
 }

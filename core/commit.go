@@ -8,7 +8,6 @@ import (
 	"time"
 
 	pb "paxos/proto"
-	"paxos/utils"
 
 	"github.com/redis/go-redis/v9"
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -122,15 +121,15 @@ func (s *PaxosServer) executeTransaction(ctx context.Context, seq int64, msg *pb
 }
 
 func (s *PaxosServer) sendCommit(ctx context.Context, peer string, request *pb.CommitRequest) {
-	conn, err := utils.Connect(peer)
-	if err != nil {
-		log.Printf("[Node: %s] Cannot connect to send commit to %s: %v\n", s.NodeId, peer, err)
-		return
-	}
-	defer conn.Close()
+	// conn, err := utils.Connect(peer)
+	// if err != nil {
+	// 	log.Printf("[Node: %s] Cannot connect to send commit to %s: %v\n", s.NodeId, peer, err)
+	// 	return
+	// }
+	// defer conn.Close()
 
-	client := pb.NewPaxosClient(conn)
-	_, err = client.Commit(ctx, request)
+	client := pb.NewPaxosClient(s.Connections[peer])
+	_, err := client.Commit(ctx, request)
 	if err != nil {
 		log.Printf("[Node: %s] Error sending commit to %s: %v\n", s.NodeId, peer, err)
 	}

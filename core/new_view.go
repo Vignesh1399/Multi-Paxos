@@ -117,14 +117,14 @@ func (s *PaxosServer) ProposeNewView() {
 func (s *PaxosServer) sendNewViewRPC(peer string, req *pb.NewViewRequest) (*pb.NewViewResponse, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	conn, err := utils.Connect(peer)
-	if err != nil {
-		log.Printf("[Node: %s] Cannot connect to send NewView to %s: %v\n", s.NodeId, peer, err)
-		return nil, err
-	}
-	defer conn.Close()
+	// conn, err := utils.Connect(peer)
+	// if err != nil {
+	// 	log.Printf("[Node: %s] Cannot connect to send NewView to %s: %v\n", s.NodeId, peer, err)
+	// 	return nil, err
+	// }
+	// defer conn.Close()
 
-	client := pb.NewPaxosClient(conn)
+	client := pb.NewPaxosClient(s.Connections[peer])
 	resp, err := client.NewView(ctx, req)
 	if err != nil {
 		log.Printf("[Node: %s] Error sending NewView to %s: %v\n", s.NodeId, peer, err)

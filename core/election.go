@@ -7,21 +7,19 @@ import (
 	"log"
 	"math/rand"
 	pb "paxos/proto"
-	"paxos/utils"
 	"sync"
 	"time"
 )
 
-var tp = time.Duration(rand.Intn(100)+100) * time.Millisecond
-var te = time.Duration(rand.Intn(100)+100) * time.Millisecond
+var tp = time.Duration(100) * time.Millisecond
 
 func (s *PaxosServer) ResetElectionTimer() {
 	rand.NewSource(time.Now().UnixNano())
-	t := time.Duration(rand.Intn(100)) * time.Millisecond
+	te := time.Duration(rand.Intn(100)+150) * time.Millisecond
 	if s.ElectionTimer != nil {
 		s.ElectionTimer.Stop()
 	}
-	s.ElectionTimer = time.AfterFunc(te+t, func() {
+	s.ElectionTimer = time.AfterFunc(te, func() {
 		s.handleElectionTimeout()
 	})
 }
@@ -140,9 +138,11 @@ func (s *PaxosServer) startElection() {
 func (s *PaxosServer) BecomeLeader() {
 	// just send new view don't wait for accpet log to be written
 	s.State = Leader
-	s.ProposeNewView()
 	log.Printf("\n[Node: %s] Became Leader with ballot %v\n\n", s.NodeId, s.CurrentBallot)
 	go s.startHearBeat()
+	s.ProposeNewView()
+	//log.Printf("\n[Node: %s] Became Leader with ballot %v\n\n", s.NodeId, s.CurrentBallot)
+	//go s.startHearBeat()
 }
 
 func (s *PaxosServer) HeartBeat(ctx context.Context, request *pb.HeartBeatRequest) (*pb.HeartBeatResponse, error) {
@@ -159,8 +159,10 @@ func (s *PaxosServer) HeartBeat(ctx context.Context, request *pb.HeartBeatReques
 }
 
 func (s *PaxosServer) startHearBeat() {
-	ticker := time.NewTicker(10 * time.Millisecond)
+	ticker := time.NewTicker(5 * time.Millisecond)
 	defer ticker.Stop()
+	// create a map of connections
+	// peerAddr  -> grpc.Clientcon
 
 	for {
 		<-ticker.C
@@ -185,15 +187,15 @@ func (s *PaxosServer) startHearBeat() {
 }
 
 func (s *PaxosServer) SendHeartBeat(peer string) {
-	conn, err := utils.Connect(peer)
-	if err != nil {
-		// log.Printf("[Node: %s] Cannot connect to send hearbeat to %s: %v\n", s.NodeId, peer, err)
-		return
-	}
-	defer conn.Close()
+	// conn, err := utils.Connect(peer)
+	// if err != nil {
+	// 	// log.Printf("[Node: %s] Cannot connect to send hearbeat to %s: %v\n", s.NodeId, peer, err)
+	// 	return
+	// }
+	// defer conn.Close()
 
-	client := pb.NewPaxosClient(conn)
-	_, err = client.HeartBeat(context.Background(), &pb.HeartBeatRequest{})
+	client := pb.NewPaxosClient(s.Connections[peer])
+	_, err := client.HeartBeat(context.Background(), &pb.HeartBeatRequest{})
 	if err != nil {
 		// log.Printf("[Node: %s] Error sending hearbeat to %s: %v\n", s.NodeId, peer, err)
 		return
