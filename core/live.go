@@ -21,7 +21,9 @@ func (s *PaxosServer) KillRessurrect(ctx context.Context, request *pb.KillRessur
 	} else {
 		log.Printf("[Node: %s] Killing node\n", s.NodeId)
 		s.State = Dead
-		s.ElectionTimer.Stop()
+		if s.ElectionTimer != nil {
+			s.ElectionTimer.Stop()
+		}
 	}
 	return &emptypb.Empty{}, nil
 }
