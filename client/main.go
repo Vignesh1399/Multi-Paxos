@@ -222,6 +222,7 @@ func examineNodes(nodes []string) {
 		fmt.Println("3. PrintState")
 		fmt.Println("4. PrintView")
 		fmt.Println("5. Exit")
+		fmt.Println("6. Kill leader")
 		fmt.Print("> ")
 
 		input, _ := reader.ReadString('\n')
@@ -242,6 +243,8 @@ func examineNodes(nodes []string) {
 			utils.CallPrintView(nodes)
 		case "5":
 			return
+		case "6":
+			utils.CallKillLeader(nodes)
 		default:
 			fmt.Println("Invalid command")
 		}
