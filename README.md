@@ -1,4 +1,12 @@
-## To Do
-1. Testing!!!
-2. Test scenarios with the TA!!
-3. Understanding checkpointing.
+# References
+1. https://go.dev/doc/
+1. https://www.alexedwards.net/blog/an-introduction-to-packages-imports-and-modules
+2. https://github.com/grpc/grpc-go/tree/master/examples/helloworld/
+3. https://protobuf.dev/reference/go/go-generated/#package
+4. https://gobyexample.com/
+5. **[LLM Usage]** Used Google Gemini for:
+    - Go syntax reference, generating snippets for utility functions like marshal & unmarshal data, redis helper functions.
+    - Creating the regex used to parse the input file with set, nodes & transactions.
+    - Brainstorming about various possible scenarios in the prepare, accept & commit phases.
+    - Exchanging ideas on how to organise (directory, file structure separation) the code.
+
