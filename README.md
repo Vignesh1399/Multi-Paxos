@@ -1,3 +1,7 @@
+# Getting Started
+```sh
+./start.sh
+```
 # References
 1. https://go.dev/doc/
 2. https://github.com/grpc/grpc-go/tree/master/examples/helloworld/
