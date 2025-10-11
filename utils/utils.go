@@ -133,7 +133,7 @@ func CallKillLeader(nodes []string) {
 		client := pb.NewPaxosClient(conn)
 		_, err = client.KillLeader(context.Background(), &pb.KillLeaderRequest{})
 		if err != nil {
-			//log.Printf("Error calling KillLeader on node %s: %v", node, err)
+			log.Printf("Error calling KillLeader on node %s: %v", node, err)
 			continue
 		} else {
 			log.Printf("Killed leader on node (%s)", node)
