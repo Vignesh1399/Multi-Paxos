@@ -136,7 +136,7 @@ func CallKillLeader(nodes []string) {
 			//log.Printf("Error calling KillLeader on node %s: %v", node, err)
 			continue
 		} else {
-			//log.Printf("Killed leader on node (%s)", node)
+			log.Printf("Killed leader on node (%s)", node)
 			return
 		}
 	}

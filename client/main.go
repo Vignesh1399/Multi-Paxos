@@ -44,17 +44,17 @@ func readCSV(file *os.File) ([][]string, error) {
 
 func parseTransactionString(txString string) (TransactionInfo, error) {
 	transactions := TransactionInfo{}
+
+	if strings.Contains(txString, "LF") {
+		return TransactionInfo{
+			fromId: "LF",
+			toId:   "LF",
+			amount: 0,
+		}, nil
+	}
 	re := regexp.MustCompile(`\(([^,]+),([^,]+),([^)]+)\)`)
 	matches := re.FindStringSubmatch(txString)
-
 	if len(matches) != 4 {
-		if strings.Contains(txString, "LF") {
-			return TransactionInfo{
-				fromId: "LF",
-				toId:   "LF",
-				amount: 0,
-			}, nil
-		}
 		return TransactionInfo{}, fmt.Errorf("invalid transaction string: %s", txString)
 	}
 	transactions.fromId = strings.TrimSpace(matches[1])
@@ -222,7 +222,8 @@ func examineNodes(nodes []string) {
 		fmt.Println("3. PrintState")
 		fmt.Println("4. PrintView")
 		fmt.Println("5. Exit")
-		fmt.Println("6. Kill leader")
+		fmt.Println("6. Kill Leader")
+		fmt.Println("7. Resurrect Node")
 		fmt.Print("> ")
 
 		input, _ := reader.ReadString('\n')
@@ -245,6 +246,30 @@ func examineNodes(nodes []string) {
 			return
 		case "6":
 			utils.CallKillLeader(nodes)
+		case "7":
+			fmt.Print("Enter node number to resurrect (1-5): ")
+			nodeInput, _ := reader.ReadString('\n')
+			nodeInput = strings.TrimSpace(nodeInput)
+			nodeNum, err := strconv.Atoi(nodeInput)
+			if err != nil || nodeNum < 1 || nodeNum > 5 {
+				fmt.Println("Invalid node number")
+				continue
+			}
+			conn, err := utils.Connect(fmt.Sprintf("localhost:5005%d", nodeNum))
+			if err != nil {
+				//log.Println("Could not connect to node", i, "error", err)
+				continue
+			}
+			defer conn.Close()
+			paxosClient := proto.NewPaxosClient(conn)
+			ctx := context.Background()
+			_, err = paxosClient.KillRessurrect(ctx, &proto.KillRessurrectRequest{
+				Alive: true,
+			})
+			if err != nil {
+				log.Println("Could not resurrect node", nodeNum, "error", err)
+				continue
+			}
 		default:
 			fmt.Println("Invalid command")
 		}
