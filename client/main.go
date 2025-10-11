@@ -281,7 +281,7 @@ func segmentAndRunTransactions(transactions TransactionSet, clients map[string]*
 
 	for _, tx := range transactions.transactions {
 		if tx.fromId == "LF" && tx.toId == "LF" && tx.amount == 0 {
-			//log.Printf("Segmenting transactions at index %d\n", txIndex)
+			//log.Printf("Segmenting transactions at index %d\n", i)
 			fireTransactionsInParallel(TransactionSet{
 				id:           transactions.id,
 				transactions: batchTransactions,
@@ -294,7 +294,7 @@ func segmentAndRunTransactions(transactions TransactionSet, clients map[string]*
 		batchTransactions = append(batchTransactions, tx)
 	}
 	if len(batchTransactions) > 0 {
-		//log.Printf("Firing remaining %d transactions\n", len(batchTransactions))
+		// log.Printf("Firing remaining %d transactions\n", len(batchTransactions))
 		fireTransactionsInParallel(TransactionSet{
 			id:           transactions.id,
 			transactions: batchTransactions,
