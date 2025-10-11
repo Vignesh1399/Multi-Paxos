@@ -96,11 +96,9 @@ func (s *PaxosServer) executeTransaction(ctx context.Context, seq int64, msg *pb
 		currentBalance, _ = strconv.ParseInt(balanceStr, 10, 64)
 	}
 	amount := msg.GetTransaction().GetAmount()
-	var balanceErr error = nil
 	if currentBalance < amount {
 		log.Printf("[Node %s] Transaction FAILED: Insufficient funds for %s (has %d, needs %d)", s.NodeId, fromClient, currentBalance, amount)
 		amount = 0
-		balanceErr = fmt.Errorf("insufficient funds for client %s", fromClient)
 	}
 
 	// Execute transaction atomically
@@ -114,8 +112,6 @@ func (s *PaxosServer) executeTransaction(ctx context.Context, seq int64, msg *pb
 	_, err = pipe.Exec(ctx)
 	if err != nil {
 		return fmt.Errorf("failed to execute transaction: %v", err)
-	} else if balanceErr != nil {
-		return balanceErr
 	}
 	return nil
 }
