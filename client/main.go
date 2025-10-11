@@ -193,14 +193,22 @@ func configureNodes(nodes map[int]bool) {
 		ctx := context.Background()
 		if nodes[i] {
 			//log.Printf("Resurrecting node n%d\n", i)
-			paxosClient.KillRessurrect(ctx, &proto.KillRessurrectRequest{
+			_, err := paxosClient.KillRessurrect(ctx, &proto.KillRessurrectRequest{
 				Alive: true,
 			})
+			if err != nil {
+				log.Println("Could not resurrect node", i, "error", err)
+				continue
+			}
 		} else {
 			//log.Printf("Killing node n%d\n", i)
-			paxosClient.KillRessurrect(ctx, &proto.KillRessurrectRequest{
+			_, err := paxosClient.KillRessurrect(ctx, &proto.KillRessurrectRequest{
 				Alive: false,
 			})
+			if err != nil {
+				log.Println("Could not kill node", i, "error", err)
+				continue
+			}
 		}
 	}
 }
