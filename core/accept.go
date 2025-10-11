@@ -13,12 +13,12 @@ import (
 )
 
 func (s *PaxosServer) Accept(ctx context.Context, request *pb.AcceptRequest) (*pb.Accepted, error) {
+	s.Mu.Lock()
+	defer s.Mu.Unlock()
 	if IsDead(s.State) {
 		return &pb.Accepted{}, fmt.Errorf("node %s is dead, cannot process request", s.NodeId)
 	}
 	s.ResetElectionTimer()
-	s.Mu.Lock()
-	defer s.Mu.Unlock()
 	requestStr := fmt.Sprintf("%+v", request)
 	s.Log = append(s.Log, requestStr)
 	promisedBallotKey := "ballot:promised"
