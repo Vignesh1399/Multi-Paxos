@@ -12,6 +12,7 @@ import (
 )
 
 func (s *PaxosServer) ProposeNewView() {
+	// lock grabbed by caller
 	log.Printf("[Node: %s] Becoming leader. Building and proposing a new view to synchronize logs.", s.NodeId)
 	var newViewLog []*pb.AcceptLogEntry
 	for seq := int64(1); seq <= s.HighAcceptedSequenceNumber; seq++ {
