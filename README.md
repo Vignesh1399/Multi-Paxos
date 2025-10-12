@@ -15,3 +15,7 @@
     - Brainstorming about various possible scenarios in the prepare, accept & commit phases.
     - Exchanging ideas on how to organise (directory, file structure separation) the code.
 
+# Author
+**Name:** Vignesh Ramachandran
+
+**SBU ID:** 116522856
