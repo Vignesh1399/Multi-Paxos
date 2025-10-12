@@ -1,8 +1,8 @@
-# Getting Started
+## Getting Started
 ```sh
 ./start.sh
 ```
-# References
+## References
 1. https://go.dev/doc/
 2. https://github.com/grpc/grpc-go/tree/master/examples/helloworld/
 3. https://protobuf.dev/reference/go/go-generated/#package
@@ -15,7 +15,7 @@
     - Brainstorming about various possible scenarios in the prepare, accept & commit phases.
     - Exchanging ideas on how to organise (directory, file structure separation) the code.
 
-# Author
+## Author
 **Name:** Vignesh Ramachandran
 
 **SBU ID:** 116522856
