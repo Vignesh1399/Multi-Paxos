@@ -161,8 +161,6 @@ func (s *PaxosServer) HeartBeat(ctx context.Context, request *pb.HeartBeatReques
 func (s *PaxosServer) startHearBeat() {
 	ticker := time.NewTicker(5 * time.Millisecond)
 	defer ticker.Stop()
-	// create a map of connections
-	// peerAddr  -> grpc.Clientcon
 
 	for {
 		<-ticker.C
